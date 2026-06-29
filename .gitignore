@@ -36,8 +36,15 @@ outputs/figures/
 *.out
 *.synctex.gz
 *.toc
+
+# PDFs — compile locally or on Overleaf; do not commit
+*.pdf
+paper/*.pdf
+paper/**/*.pdf
 paper/output.pdf
-output.pdf
+paper/manuscript.pdf
+paper/U5M_Project_Summary.pdf
+paper/U5M_Results_Explainer.pdf
 
 # OS / editor
 .DS_Store

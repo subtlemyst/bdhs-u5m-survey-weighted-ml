@@ -28,3 +28,7 @@ Overleaf compile checklist
    phase11_temporal_shap_comparison.png
    phase11_waterfall_0.png
    phase12_crss_distribution.png
+
+7. GitHub: do not commit compiled PDFs (manuscript.pdf, output.pdf,
+   U5M_Project_Summary.pdf, U5M_Results_Explainer.pdf). They are in
+   .gitignore; compile on Overleaf or locally as needed.

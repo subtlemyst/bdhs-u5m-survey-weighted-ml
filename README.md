@@ -72,7 +72,7 @@ LaTeX sources are in `paper/`:
 - `supplementary_material.tex` — supplementary tables and implementation details
 - `cas-refs.bib` — bibliography
 
-Compile on Overleaf or locally: pdfLaTeX → BibTeX → pdfLaTeX ×2 (see `paper/OVERLEAF_README.txt`).
+Compile on Overleaf or locally: pdfLaTeX → BibTeX → pdfLaTeX ×2 (see `paper/OVERLEAF_README.txt`). **Do not commit compiled PDFs** from `paper/` (they are listed in `.gitignore`).
 
 ## Citation
 
