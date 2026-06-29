@@ -1,0 +1,186 @@
+{
+  "primary_roc_auc": 0.834445309396775,
+  "primary_pr_auc": 0.25261059360280563,
+  "youden_threshold": 0.047205277252942324,
+  "leakage_check": {
+    "leaked_features": [],
+    "passed": true
+  },
+  "sensitivity_path": "C:\\Users\\islam\\OneDrive\\Desktop\\child_mortality_project\\outputs\\predictor_sensitivity_ablation.csv",
+  "mitigation_path": "C:\\Users\\islam\\OneDrive\\Desktop\\child_mortality_project\\outputs\\fairness_mitigation_comparison.csv",
+  "crss_vs_p_path": "C:\\Users\\islam\\OneDrive\\Desktop\\child_mortality_project\\outputs\\crss_vs_probability_stratification.csv",
+  "sensitivity": [
+    {
+      "specification": "primary (full model)",
+      "excluded": "",
+      "n_features": 30,
+      "test_roc_auc_weighted": 0.834445309396775,
+      "test_pr_auc_weighted": 0.25261059360280563,
+      "delta_roc_auc": 0.0,
+      "delta_pr_auc": 0.0
+    },
+    {
+      "specification": "exclude m4",
+      "excluded": "m4",
+      "n_features": 29,
+      "test_roc_auc_weighted": 0.79591580867077,
+      "test_pr_auc_weighted": 0.12224109467373952,
+      "delta_roc_auc": -0.03852950072600492,
+      "delta_pr_auc": -0.13036949892906613
+    },
+    {
+      "specification": "exclude prior_u5_sibling",
+      "excluded": "prior_u5_sibling",
+      "n_features": 29,
+      "test_roc_auc_weighted": 0.8605145267629625,
+      "test_pr_auc_weighted": 0.2574779362205196,
+      "delta_roc_auc": 0.026069217366187503,
+      "delta_pr_auc": 0.004867342617713988
+    },
+    {
+      "specification": "exclude m4 and prior_u5_sibling",
+      "excluded": "m4,prior_u5_sibling",
+      "n_features": 28,
+      "test_roc_auc_weighted": 0.7972198168488704,
+      "test_pr_auc_weighted": 0.11412749876182027,
+      "delta_roc_auc": -0.037225492547904526,
+      "delta_pr_auc": -0.13848309484098537
+    },
+    {
+      "specification": "exclude health-service (m14,m15,m17)",
+      "excluded": "m14,m15,m17",
+      "n_features": 27,
+      "test_roc_auc_weighted": 0.87348126808419,
+      "test_pr_auc_weighted": 0.26945368060008723,
+      "delta_roc_auc": 0.03903595868741505,
+      "delta_pr_auc": 0.016843086997281598
+    },
+    {
+      "specification": "birth-time surveillance (exclude m4,m14,m15,m17)",
+      "excluded": "m4,m14,m15,m17",
+      "n_features": 26,
+      "test_roc_auc_weighted": 0.7880477913549738,
+      "test_pr_auc_weighted": 0.10473368097302777,
+      "delta_roc_auc": -0.046397518041801145,
+      "delta_pr_auc": -0.14787691262977787
+    }
+  ],
+  "fairness_mitigation": [
+    {
+      "attribute": "wealth",
+      "strategy": "pooled_youden",
+      "demographic_parity_gap": 0.2661,
+      "equalized_odds_tpr_gap": 0.4365,
+      "equalized_odds_fpr_gap": 0.2524,
+      "calibration_parity_ece_gap": 0.0074
+    },
+    {
+      "attribute": "education",
+      "strategy": "pooled_youden",
+      "demographic_parity_gap": 0.3223,
+      "equalized_odds_tpr_gap": 0.1759,
+      "equalized_odds_fpr_gap": 0.3215,
+      "calibration_parity_ece_gap": 0.0118
+    },
+    {
+      "attribute": "wealth",
+      "strategy": "group_youden_on_validation",
+      "demographic_parity_gap": 0.3857,
+      "equalized_odds_tpr_gap": 0.5879,
+      "equalized_odds_fpr_gap": 0.375,
+      "calibration_parity_ece_gap": 0.0074
+    },
+    {
+      "attribute": "wealth",
+      "strategy": "group_prevalence_matched_on_validation",
+      "demographic_parity_gap": 0.0209,
+      "equalized_odds_tpr_gap": 0.3804,
+      "equalized_odds_fpr_gap": 0.0216,
+      "calibration_parity_ece_gap": 0.0074
+    },
+    {
+      "attribute": "education",
+      "strategy": "group_youden_on_validation",
+      "demographic_parity_gap": 0.3387,
+      "equalized_odds_tpr_gap": 0.1901,
+      "equalized_odds_fpr_gap": 0.3394,
+      "calibration_parity_ece_gap": 0.0118
+    },
+    {
+      "attribute": "education",
+      "strategy": "group_prevalence_matched_on_validation",
+      "demographic_parity_gap": 0.0191,
+      "equalized_odds_tpr_gap": 0.0981,
+      "equalized_odds_fpr_gap": 0.0188,
+      "calibration_parity_ece_gap": 0.0118
+    }
+  ],
+  "crss_vs_probability": [
+    {
+      "stratifier": "calibrated_probability_quintile",
+      "tier": "Q1",
+      "n": 1452,
+      "observed_u5m_rate": 0.0
+    },
+    {
+      "stratifier": "calibrated_probability_quintile",
+      "tier": "Q2",
+      "n": 2084,
+      "observed_u5m_rate": 0.0
+    },
+    {
+      "stratifier": "calibrated_probability_quintile",
+      "tier": "Q3",
+      "n": 1748,
+      "observed_u5m_rate": 0.034
+    },
+    {
+      "stratifier": "calibrated_probability_quintile",
+      "tier": "Q4",
+      "n": 1713,
+      "observed_u5m_rate": 0.018
+    },
+    {
+      "stratifier": "calibrated_probability_quintile",
+      "tier": "Q5",
+      "n": 1787,
+      "observed_u5m_rate": 0.0986
+    },
+    {
+      "stratifier": "CRSS",
+      "tier": "Low",
+      "n": 8520,
+      "observed_u5m_rate": 0.0202
+    },
+    {
+      "stratifier": "CRSS",
+      "tier": "Moderate",
+      "n": 189,
+      "observed_u5m_rate": 0.3061
+    },
+    {
+      "stratifier": "CRSS",
+      "tier": "High",
+      "n": 56,
+      "observed_u5m_rate": 0.483
+    },
+    {
+      "stratifier": "CRSS",
+      "tier": "Very High",
+      "n": 19,
+      "observed_u5m_rate": 0.7405
+    },
+    {
+      "stratifier": "discrimination_summary",
+      "tier": "roc_auc_probability",
+      "n": 8784,
+      "observed_u5m_rate": 0.8344
+    },
+    {
+      "stratifier": "discrimination_summary",
+      "tier": "roc_auc_crss",
+      "n": 8784,
+      "observed_u5m_rate": 0.8282
+    }
+  ]
+}

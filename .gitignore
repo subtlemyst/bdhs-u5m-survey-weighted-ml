@@ -1,0 +1,47 @@
+# DHS microdata — obtain from https://dhsprogram.com (do not commit)
+data/
+*.DTA
+*.dta
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+.venv/
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Pipeline logs and local run artifacts
+outputs/*.log
+*.log
+
+# Regenerated figures (keep paper/figures/ for manuscript)
+outputs/*.png
+outputs/figures/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+paper/output.pdf
+output.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

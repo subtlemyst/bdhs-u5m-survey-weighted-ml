@@ -1,0 +1,12 @@
+stratifier,tier,n,observed_u5m_rate
+calibrated_probability_quintile,Q1,1452,0.0
+calibrated_probability_quintile,Q2,2084,0.0
+calibrated_probability_quintile,Q3,1748,0.034
+calibrated_probability_quintile,Q4,1713,0.018
+calibrated_probability_quintile,Q5,1787,0.0986
+CRSS,Low,8517,0.0202
+CRSS,Moderate,189,0.3061
+CRSS,High,56,0.483
+CRSS,Very High,19,0.7405
+discrimination_summary,roc_auc_probability,8784,0.8344
+discrimination_summary,roc_auc_crss,8784,0.8282

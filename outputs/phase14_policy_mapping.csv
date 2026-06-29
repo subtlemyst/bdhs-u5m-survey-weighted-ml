@@ -1,0 +1,31 @@
+feature,intervention
+v012,Maternal age → targeted maternal care for high-risk ages
+birth_interval,Birth interval → birth spacing programs
+bord,Birth order → family planning counseling
+v201,Parity → reproductive health services
+v212,Age at first birth → adolescent health policy
+prior_u5_sibling,Prior sibling U5M → high-risk household case management
+m14,ANC visits → expand maternal health / antenatal care programs
+m15,Postnatal care → PNC follow-up and newborn care services
+m4,Breastfeeding duration → infant nutrition and lactation support
+m17,Tetanus protection → maternal immunization programs
+h22,Water on premises → household WASH access
+h11,Water source → safe drinking water and WASH programs
+h31,Toilet facility → sanitation and hygiene infrastructure
+edu_x_wealth,Education–wealth interaction → equity-focused social protection
+bord_x_parity,Birth order–parity interaction → reproductive health counseling
+res_x_region,Residence–region interaction → geographically targeted outreach
+v157,Tetanus vaccination → immunization outreach
+v106_1,Education → female education and literacy policy
+v159,Child vaccination → EPI / routine immunization strengthening
+v023_3,Admin zone → subnational program targeting
+v024_1,Division/region → regional health planning
+v024_2,Division/region → regional health planning
+v024_3,Division/region → regional health planning
+v023_15,Admin zone → subnational program targeting
+v023_7,Admin zone → subnational program targeting
+v106_3,Education → female education and literacy policy
+v130,Review domain-specific program alignment
+v190_5,Wealth → poverty reduction and social protection
+v023_20,Admin zone → subnational program targeting
+v190_4,Wealth → poverty reduction and social protection

@@ -1,0 +1,237 @@
+{
+  "tier_mortality": [
+    {
+      "cat": "Low",
+      "observed_rate": 0.0189873417721519,
+      "n": 8374
+    },
+    {
+      "cat": "Moderate",
+      "observed_rate": 0.23052959501557632,
+      "n": 321
+    },
+    {
+      "cat": "High",
+      "observed_rate": 0.4262295081967213,
+      "n": 61
+    },
+    {
+      "cat": "Very High",
+      "observed_rate": 0.6071428571428571,
+      "n": 28
+    }
+  ],
+  "crss_mean": 15.47309110441561,
+  "crss_std": 8.3587692588528,
+  "subgroup_youden": [
+    {
+      "subgroup": "residence",
+      "group": 1,
+      "operating_point": "youden_train_optimized",
+      "n": 2896,
+      "roc_auc": 0.812,
+      "pr_auc": 0.2329,
+      "sensitivity": 0.6158,
+      "specificity": 0.8171,
+      "ppv": 0.0929,
+      "npv": 0.9859,
+      "f1": 0.1615
+    },
+    {
+      "subgroup": "residence",
+      "group": 2,
+      "operating_point": "youden_train_optimized",
+      "n": 5888,
+      "roc_auc": 0.846,
+      "pr_auc": 0.2656,
+      "sensitivity": 0.7781,
+      "specificity": 0.6777,
+      "ppv": 0.0702,
+      "npv": 0.9899,
+      "f1": 0.1288
+    },
+    {
+      "subgroup": "wealth",
+      "group": 4,
+      "operating_point": "youden_train_optimized",
+      "n": 1686,
+      "roc_auc": 0.8755,
+      "pr_auc": 0.3081,
+      "sensitivity": 0.7622,
+      "specificity": 0.7897,
+      "ppv": 0.068,
+      "npv": 0.994,
+      "f1": 0.1248
+    },
+    {
+      "subgroup": "wealth",
+      "group": 5,
+      "operating_point": "youden_train_optimized",
+      "n": 1691,
+      "roc_auc": 0.7415,
+      "pr_auc": 0.1016,
+      "sensitivity": 0.3888,
+      "specificity": 0.8557,
+      "ppv": 0.0556,
+      "npv": 0.9846,
+      "f1": 0.0974
+    },
+    {
+      "subgroup": "wealth",
+      "group": 3,
+      "operating_point": "youden_train_optimized",
+      "n": 1748,
+      "roc_auc": 0.8408,
+      "pr_auc": 0.2833,
+      "sensitivity": 0.7596,
+      "specificity": 0.7109,
+      "ppv": 0.0699,
+      "npv": 0.9904,
+      "f1": 0.128
+    },
+    {
+      "subgroup": "wealth",
+      "group": 2,
+      "operating_point": "youden_train_optimized",
+      "n": 1778,
+      "roc_auc": 0.8186,
+      "pr_auc": 0.2811,
+      "sensitivity": 0.7745,
+      "specificity": 0.6352,
+      "ppv": 0.073,
+      "npv": 0.987,
+      "f1": 0.1335
+    },
+    {
+      "subgroup": "wealth",
+      "group": 1,
+      "operating_point": "youden_train_optimized",
+      "n": 1881,
+      "roc_auc": 0.8522,
+      "pr_auc": 0.3209,
+      "sensitivity": 0.8253,
+      "specificity": 0.6033,
+      "ppv": 0.0875,
+      "npv": 0.9868,
+      "f1": 0.1582
+    },
+    {
+      "subgroup": "education",
+      "group": 3,
+      "operating_point": "youden_train_optimized",
+      "n": 1567,
+      "roc_auc": 0.8379,
+      "pr_auc": 0.1726,
+      "sensitivity": 0.5843,
+      "specificity": 0.9076,
+      "ppv": 0.1129,
+      "npv": 0.9909,
+      "f1": 0.1892
+    },
+    {
+      "subgroup": "education",
+      "group": 2,
+      "operating_point": "youden_train_optimized",
+      "n": 4560,
+      "roc_auc": 0.8445,
+      "pr_auc": 0.2972,
+      "sensitivity": 0.7602,
+      "specificity": 0.7026,
+      "ppv": 0.076,
+      "npv": 0.9891,
+      "f1": 0.1382
+    },
+    {
+      "subgroup": "education",
+      "group": 1,
+      "operating_point": "youden_train_optimized",
+      "n": 2108,
+      "roc_auc": 0.8121,
+      "pr_auc": 0.2469,
+      "sensitivity": 0.7438,
+      "specificity": 0.6383,
+      "ppv": 0.0687,
+      "npv": 0.9858,
+      "f1": 0.1259
+    },
+    {
+      "subgroup": "education",
+      "group": 0,
+      "operating_point": "youden_train_optimized",
+      "n": 549,
+      "roc_auc": 0.7534,
+      "pr_auc": 0.185,
+      "sensitivity": 0.7402,
+      "specificity": 0.5861,
+      "ppv": 0.0562,
+      "npv": 0.9855,
+      "f1": 0.1045
+    }
+  ],
+  "perturbation": [
+    {
+      "feature": "v012",
+      "auc_after_perturbation": 0.8472183895123431,
+      "delta": 0.012773080115568103
+    },
+    {
+      "feature": "birth_interval",
+      "auc_after_perturbation": 0.845145745181006,
+      "delta": 0.010700435784231077
+    },
+    {
+      "feature": "bord",
+      "auc_after_perturbation": 0.8402948120439075,
+      "delta": 0.005849502647132576
+    },
+    {
+      "feature": "v201",
+      "auc_after_perturbation": 0.8368915785995108,
+      "delta": 0.002446269202735829
+    },
+    {
+      "feature": "v212",
+      "auc_after_perturbation": 0.8461448048895158,
+      "delta": 0.011699495492740852
+    }
+  ],
+  "stress_auc_half": 0.8280371758433391,
+  "test_drift_top": [
+    {
+      "feature": "m15",
+      "domain": "HDS",
+      "wasserstein_drift": 0.4650633213684359,
+      "psi": 0.1755886438023506
+    },
+    {
+      "feature": "m17",
+      "domain": "HDS",
+      "wasserstein_drift": 0.3836236338431484,
+      "psi": 0.11099867901780912
+    },
+    {
+      "feature": "v212",
+      "domain": "MATERNAL",
+      "wasserstein_drift": 0.31238029063028105,
+      "psi": 0.10992803012345584
+    },
+    {
+      "feature": "m4",
+      "domain": "HDS",
+      "wasserstein_drift": 0.28048033358975877,
+      "psi": 0.021768262188990063
+    },
+    {
+      "feature": "birth_interval",
+      "domain": "BRI",
+      "wasserstein_drift": 0.21638317453625708,
+      "psi": 0.04872909344721993
+    },
+    {
+      "feature": "v012",
+      "domain": "MATERNAL",
+      "wasserstein_drift": 0.20322849644945137,
+      "psi": 0.05446444933586985
+    }
+  ]
+}

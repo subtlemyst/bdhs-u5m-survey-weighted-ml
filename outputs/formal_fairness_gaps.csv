@@ -1,0 +1,4 @@
+attribute,demographic_parity_gap,equalized_odds_tpr_gap,equalized_odds_fpr_gap,calibration_parity_ece_gap,n_groups
+residence,0.1404,0.1623,0.1394,0.0096,2
+wealth,0.2661,0.4365,0.2524,0.0074,5
+education,0.3223,0.1759,0.3215,0.0118,4

@@ -1,0 +1,5 @@
+split,comparison,delta_roc_auc,ci_low,ci_high,non_overlapping_zero
+2017-18 validation,XGBoost vs logistic regression,0.015155025876112761,0.001514312171590504,0.02912719927109945,True
+2017-18 validation,XGBoost vs LightGBM,0.021039353352801927,0.013247873539233913,0.029186374529548725,True
+2017-18 validation,XGBoost vs random forest,0.03781585255212287,0.02379690825303988,0.05125251849962237,True
+2022 locked test,Primary calibrated XGBoost vs secondary birth-time XGBoost,0.046904441238132054,0.026613115022788198,0.06623647350417235,True

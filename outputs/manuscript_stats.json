@@ -1,0 +1,281 @@
+{
+  "train_n": 7886,
+  "test_n": 8784,
+  "train_waves": [
+    "2014"
+  ],
+  "test_wave": "2022",
+  "train_mortality_pct": 4.1,
+  "test_mortality_pct": 3.01,
+  "final_features": [
+    "v012",
+    "birth_interval",
+    "bord",
+    "v201",
+    "v212",
+    "prior_u5_sibling",
+    "m14",
+    "m15",
+    "m4",
+    "m17",
+    "h22",
+    "h11",
+    "h31",
+    "edu_x_wealth",
+    "bord_x_parity",
+    "res_x_region",
+    "v157",
+    "v106_1",
+    "v159",
+    "v023_3",
+    "v024_1",
+    "v024_2",
+    "v024_3",
+    "v023_15",
+    "v023_7",
+    "v106_3",
+    "v130",
+    "v190_5",
+    "v023_20",
+    "v190_4"
+  ],
+  "best_model": "xgboost",
+  "calibration_method": "isotonic",
+  "roc_auc": 0.8344,
+  "pr_auc": 0.2526,
+  "roc_ci": {
+    "statistic": "roc_auc",
+    "ci_low": 0.8144491116734046,
+    "ci_high": 0.856339767103759,
+    "mean": 0.8345766970439977
+  },
+  "pr_ci": {
+    "statistic": "pr_auc",
+    "ci_low": 0.20662998820659528,
+    "ci_high": 0.30122268863655777,
+    "mean": 0.2536621565457461
+  },
+  "model_comparison": [
+    {
+      "model": "logistic_regression",
+      "roc_auc_weighted": 0.8730454098789807,
+      "roc_auc_unweighted": 0.8703088233627181,
+      "pr_auc_weighted": 0.2215157350069864,
+      "pr_auc_unweighted": 0.21653920717378491,
+      "brier_weighted": 0.03413790372128928,
+      "brier_unweighted": 0.03485699764360913,
+      "ece_test": 0.007898056122533244,
+      "proba_shift": 0.0007529895531879147,
+      "composite_score": 0.8721426558337493
+    },
+    {
+      "model": "xgboost",
+      "roc_auc_weighted": 0.887500392288756,
+      "roc_auc_unweighted": 0.8832332504532401,
+      "pr_auc_weighted": 0.38144127158556657,
+      "pr_auc_unweighted": 0.36809469993497657,
+      "brier_weighted": 0.11502992942175276,
+      "brier_unweighted": 0.11572551727294922,
+      "ece_test": 0.1935302891420511,
+      "proba_shift": 0.018216729164123535,
+      "composite_score": 0.8654148539999323
+    },
+    {
+      "model": "lightgbm",
+      "roc_auc_weighted": 0.8666650769355895,
+      "roc_auc_unweighted": 0.8643410232457658,
+      "pr_auc_weighted": 0.34674937714596693,
+      "pr_auc_unweighted": 0.33592304361472786,
+      "brier_weighted": 0.032518265513699046,
+      "brier_unweighted": 0.033443818611505145,
+      "ece_test": 0.021691652727765586,
+      "proba_shift": 0.015031883173376212,
+      "composite_score": 0.8622411291868065
+    },
+    {
+      "model": "random_forest",
+      "roc_auc_weighted": 0.8496747728235869,
+      "roc_auc_unweighted": 0.8461945835225307,
+      "pr_auc_weighted": 0.29777047325826217,
+      "pr_auc_unweighted": 0.28046974493617466,
+      "brier_weighted": 0.032647516301759404,
+      "brier_unweighted": 0.03353675708636683,
+      "ece_test": 0.008409476092700353,
+      "proba_shift": 0.0020776375339785144,
+      "composite_score": 0.8485221795842202
+    }
+  ],
+  "calibration_comparison": [
+    {
+      "model": "xgboost",
+      "calibration": "isotonic",
+      "roc_auc_weighted": 0.8767166940027247,
+      "pr_auc_weighted": 0.3477285165441852,
+      "brier_weighted": 0.031564915164631314,
+      "ece_test": 0.005751785346467153,
+      "composite_score": 0.8757881413797156
+    },
+    {
+      "model": "xgboost",
+      "calibration": "sigmoid",
+      "roc_auc_weighted": 0.8758874618293687,
+      "pr_auc_weighted": 0.3595566979853896,
+      "brier_weighted": 0.0330287479726399,
+      "ece_test": 0.007630533641114438,
+      "composite_score": 0.8748106656556933
+    },
+    {
+      "model": "logistic_regression",
+      "calibration": "sigmoid",
+      "roc_auc_weighted": 0.868019594892014,
+      "pr_auc_weighted": 0.2052686524458544,
+      "brier_weighted": 0.03472889585524823,
+      "ece_test": 0.005741599029156436,
+      "composite_score": 0.8672533653096467
+    },
+    {
+      "model": "logistic_regression",
+      "calibration": "isotonic",
+      "roc_auc_weighted": 0.8673593218344046,
+      "pr_auc_weighted": 0.19883592425467012,
+      "brier_weighted": 0.03468280005725228,
+      "ece_test": 0.006366060468656211,
+      "composite_score": 0.8665243467236666
+    },
+    {
+      "model": "lightgbm",
+      "calibration": "isotonic",
+      "roc_auc_weighted": 0.8637113729186237,
+      "pr_auc_weighted": 0.3083990711754824,
+      "brier_weighted": 0.0325210489839382,
+      "ece_test": 0.005196399946280939,
+      "composite_score": 0.8624619810203267
+    },
+    {
+      "model": "lightgbm",
+      "calibration": "sigmoid",
+      "roc_auc_weighted": 0.8624629053980163,
+      "pr_auc_weighted": 0.3224192634775915,
+      "brier_weighted": 0.033225166187754625,
+      "ece_test": 0.0037260964874954727,
+      "composite_score": 0.8609353692952972
+    }
+  ],
+  "temporal_report": [
+    {
+      "model": "logistic_regression",
+      "train_roc_auc_weighted": 0.8609274364368753,
+      "test_roc_auc_weighted": 0.8730454098789807,
+      "test_pr_auc_weighted": 0.2215157350069864,
+      "test_roc_auc_unweighted": 0.8703088233627181,
+      "test_brier_weighted": 0.03413790372128928,
+      "test_brier_unweighted": 0.03485699764360913,
+      "brier_drift": -0.000905542929790823,
+      "proba_shift": -0.0007529895531879147
+    },
+    {
+      "model": "random_forest",
+      "train_roc_auc_weighted": 0.9999997247081185,
+      "test_roc_auc_weighted": 0.8496747728235869,
+      "test_pr_auc_weighted": 0.29777047325826217,
+      "test_roc_auc_unweighted": 0.8461945835225307,
+      "test_brier_weighted": 0.032647516301759404,
+      "test_brier_unweighted": 0.03353675708636683,
+      "brier_drift": 0.027896156615589425,
+      "proba_shift": 0.0020776375339785144
+    },
+    {
+      "model": "xgboost",
+      "train_roc_auc_weighted": 0.9538093736347678,
+      "test_roc_auc_weighted": 0.887500392288756,
+      "test_pr_auc_weighted": 0.38144127158556657,
+      "test_roc_auc_unweighted": 0.8832332504532401,
+      "test_brier_weighted": 0.11502992942175276,
+      "test_brier_unweighted": 0.11572551727294922,
+      "brier_drift": -6.884626533365523e-06,
+      "proba_shift": -0.018216729164123535
+    },
+    {
+      "model": "lightgbm",
+      "train_roc_auc_weighted": 0.9999111350169342,
+      "test_roc_auc_weighted": 0.8666650769355895,
+      "test_pr_auc_weighted": 0.34674937714596693,
+      "test_roc_auc_unweighted": 0.8643410232457658,
+      "test_brier_weighted": 0.032518265513699046,
+      "test_brier_unweighted": 0.033443818611505145,
+      "brier_drift": 0.029588356775752646,
+      "proba_shift": -0.015031883173376212
+    }
+  ],
+  "operating_points": [
+    {
+      "operating_point": "default_0.50",
+      "threshold": 0.5,
+      "sensitivity": 0.1358214491852954,
+      "specificity": 0.9965311336811856,
+      "ppv": 0.5487585810284998,
+      "npv": 0.9737722181368788,
+      "f1": 0.2177486410055113
+    },
+    {
+      "operating_point": "youden_train_optimized",
+      "threshold": 0.047205277252942324,
+      "sensitivity": 0.7351125460949856,
+      "specificity": 0.71536587793895,
+      "ppv": 0.07425881739497557,
+      "npv": 0.9886300502118385,
+      "f1": 0.13489132608397383
+    },
+    {
+      "operating_point": "prevalence_matched_train",
+      "threshold": 0.12605839781463146,
+      "sensitivity": 0.4232065754200074,
+      "specificity": 0.9659013089642716,
+      "ppv": 0.2782305279991215,
+      "npv": 0.9817905031932291,
+      "f1": 0.3357364136854964
+    }
+  ],
+  "crss_mean": 15.47309110441561,
+  "crss_std": 8.3587692588528,
+  "crss_risk_distribution": {
+    "Low": 8374,
+    "Moderate": 321,
+    "High": 61,
+    "Very High": 28
+  },
+  "val_n": 8759,
+  "val_wave": "2017-18",
+  "train_wave": "2014",
+  "val_mortality_pct": 4.01,
+  "tier_mortality": [
+    {
+      "cat": "Low",
+      "observed_rate": 0.0202,
+      "n": 8517
+    },
+    {
+      "cat": "Moderate",
+      "observed_rate": 0.306,
+      "n": 189
+    },
+    {
+      "cat": "High",
+      "observed_rate": 0.483,
+      "n": 56
+    },
+    {
+      "cat": "Very High",
+      "observed_rate": 0.74,
+      "n": 19
+    }
+  ],
+  "crss_weights": {
+    "P": 0.85,
+    "SVI": 0.1,
+    "HDS": 0.05
+  },
+  "crss_weights_validation_auc": 0.87,
+  "crss_default_validation_auc": 0.815,
+  "crss_formula": "z(0.85*P + 0.10*SVI + 0.05*HDS) -> 0-100"
+}

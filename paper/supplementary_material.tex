@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{Supplementary Material\\Survey-Weighted and Temporally Validated Risk Modeling for Under-Five Mortality Using Bangladesh DHS Data}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Purpose}
+This supplement retains implementation details and secondary analyses that support the main manuscript but were moved out of the main narrative to preserve focus on the core methodological framework: survey-weighted fitting, strict temporal validation, calibration, and design-aware uncertainty.
+
+\section*{S1. Reproducibility Summary}
+\begin{table}[htbp]
+\centering
+\caption{Implementation and reproducibility details.}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}X@{}}
+\toprule
+Item & Details \\
+\midrule
+Primary pipeline file & \texttt{src/cmrs_pipeline.py} \\
+Supporting scripts & \texttt{scripts/run\_sensitivity\_battery.py}, \texttt{scripts/compute\_crss\_tier\_ci.py}, \texttt{scripts/export\_review\_stats.py}, \texttt{scripts/enhancement\_pilot.py}, \texttt{scripts/generate\_summary\_pdf.py} \\
+Data files & BDHS child-recode files in \texttt{data/}: \texttt{BDKR72FL.DTA}, \texttt{BDKR7RFL.DTA}, \texttt{BDKR81FL.DTA} \\
+Temporal split & 2014 training; 2017--18 validation for model/calibration selection; 2022 locked test \\
+Target definition & Under-five death: \texttt{b5 = 0} and \texttt{b7 < 60} months \\
+Survey design usage & DHS weights \texttt{v005} in model fitting and weighted metrics; PSU \texttt{v021} for GroupKFold and bootstrap; stratum \texttt{v022} for stratum--cluster bootstrap \\
+Preprocessing & Train-fit hierarchical imputation, train-only one-hot encoding with unknown-level indicator, train-only scaling, prespecified interaction terms \\
+Feature selection & Mutual information bootstrap stability, Elastic Net stability selection, Boruta, mandatory epidemiological core retention, maximum 30 retained predictors \\
+Calibration & Post-hoc sigmoid and isotonic calibration compared on the validation split only; 2-fold cross-validated \texttt{CalibratedClassifierCV} \\
+Random seeds & Default seed 42 unless varied within bootstrap/stability loops; Elastic Net stability uses \texttt{100 + b}, MI bootstrap uses \texttt{42 + b} \\
+Environment requirements & Minimum requirements are listed in \texttt{requirements.txt}; the current working environment used \texttt{pandas 2.3.3}, \texttt{numpy 2.4.4}, \texttt{scikit-learn 1.8.0}, \texttt{shap 0.51.0}, \texttt{xgboost 3.2.0}, \texttt{lightgbm 4.6.0}, \texttt{statsmodels 0.14.6}, \texttt{scipy 1.17.1}, \texttt{matplotlib 3.10.9}, and \texttt{seaborn 0.13.2} \\
+Public release plan & Upon publication: public GitHub repository (pipeline, scripts, README, \texttt{requirements.txt}) plus Zenodo archive with versioned DOI tagged to the accepted manuscript \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{S2. Core Model Defaults}
+\begin{table}[htbp]
+\centering
+\caption{Principal model and procedure defaults extracted from the implementation.}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}X@{}}
+\toprule
+Component & Settings \\
+\midrule
+Logistic regression & \texttt{max\_iter=3000}, \texttt{random\_state=42}; weighted fitting with \texttt{sample\_weight=v005} \\
+Random forest & \texttt{n\_estimators=200}, \texttt{random\_state=42}, \texttt{n\_jobs=-1}; weighted fitting \\
+XGBoost & \texttt{n\_estimators=200}, \texttt{max\_depth=4}, \texttt{learning\_rate=0.05}, \texttt{scale\_pos\_weight = n\_neg / n\_pos}, \texttt{eval\_metric=logloss}, \texttt{random\_state=42}, \texttt{n\_jobs=-1} \\
+LightGBM & \texttt{n\_estimators=200}, \texttt{random\_state=42}, \texttt{verbose=-1}, \texttt{n\_jobs=-1}; weighted fitting \\
+Group cross-validation & \texttt{GroupKFold(n\_splits=5)} on PSU labels \\
+Elastic Net stability & \texttt{penalty=elasticnet}, \texttt{solver=saga}, \texttt{C=0.5}, \texttt{max\_iter=3000}, seed varied across bootstraps \\
+Boruta screen & Random forest base learner with \texttt{n\_estimators=40}, \texttt{max\_depth=4}, \texttt{random\_state=42}, \texttt{max\_iter=10} \\
+Calibration candidates & \texttt{sigmoid}, \texttt{isotonic}; compared on the validation split only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{S3. Staged Baseline and Survival Comparator}
+\begin{table}[htbp]
+\centering
+\caption{Compact staged baseline ladder from \texttt{outputs/enhancement\_pilot\_results.csv}.}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Scenario & ROC-AUC & PR-AUC & Brier & Notes \\
+\midrule
+Baseline logistic (15 features) & 0.720 & 0.070 & 0.0375 & Weighted logistic benchmark \\
+Logistic + geography & 0.721 & 0.073 & 0.0375 & Added geographic structure \\
+Logistic + geography + health & 0.761 & 0.083 & 0.0372 & Added service-use domains \\
+Calibrated XGBoost baseline features & 0.717 & 0.073 & 0.0376 & Same compact feature scaffold \\
+Calibrated XGBoost + geography + health & 0.764 & 0.089 & 0.0374 & Enriched feature scaffold \\
+Cox proportional hazards & 0.759 & 0.092 & 0.0379 & Weighted survival comparator \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These checks are not intended to replace the full validation pipeline. Their role is to show that gains are distributed across feature-domain enrichment, survey-aware design, and temporal evaluation rather than arising from a single algorithmic substitution.
+
+\section*{S4. Fairness Gap Matrix}
+\begin{table}[htbp]
+\centering
+\caption{Formal fairness gap metrics at the pooled Youden-optimal threshold on the locked BDHS 2022 test set.}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Attribute & Demographic parity gap & TPR gap & FPR gap & ECE gap \\
+\midrule
+Residence & 0.140 & 0.162 & 0.139 & 0.010 \\
+Wealth & 0.266 & 0.437 & 0.252 & 0.007 \\
+Education & 0.322 & 0.176 & 0.322 & 0.012 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S5. Additional Calibration Diagnostics}
+\begin{table}[htbp]
+\centering
+\caption{Supplementary calibration diagnostics for the final locked-test model.}
+\small
+\begin{tabular}{lc}
+\toprule
+Diagnostic & Value \\
+\midrule
+Selected classifier & XGBoost \\
+Selected calibration method & Isotonic \\
+Calibration-in-the-large ($\overline{y-p}$, weighted) & $-0.0115$ \\
+Calibration intercept & $-0.3403$ \\
+Calibration slope & $1.0232$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These supplementary diagnostics are consistent with the main-text reliability diagram and weighted Brier/ECE results. The slope remained close to 1, while the negative calibration-in-the-large value indicates modest overprediction on average in the locked 2022 test cohort.
+
+\section*{S6. CRSS vs.\ Probability Stratification}
+\begin{table}[htbp]
+\centering
+\caption{CRSS risk stratification on locked BDHS 2022 test ($N=8{,}784$; validation-derived weights). Point estimates are survey-weighted; 95\% CIs are Wilson (unweighted binomial) and cluster-bootstrap (PSU resampling, survey-weighted).}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Tier & $n$ & Rate (\%) & Wilson 95\% CI & Cluster-boot 95\% CI \\
+\midrule
+Low           & 8520 & 2.0  & 1.8--2.4  & 1.8--2.3 \\
+Moderate      &  189 & 30.6 & 26.5--39.8 & 25.2--36.1 \\
+High          &   56 & 48.3 & 34.0--59.3 & 36.3--59.5 \\
+Very High     &   19 & 74.0 & 46.0--84.6 & 56.3--91.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Observed U5M rates: calibrated-probability quintiles vs.\ CRSS tiers on the locked BDHS 2022 test set.}
+\small
+\begin{tabular}{llcc}
+\toprule
+Stratifier & Tier & $n$ & Observed rate (\%) \\
+\midrule
+Probability quintile & Q1 (lowest $P$) & 1452 & 0.0 \\
+Probability quintile & Q5 (highest $P$) & 1787 & 9.9 \\
+CRSS & Low & 8517 & 2.0 \\
+CRSS & Moderate & 189 & 30.6 \\
+CRSS & High & 56 & 48.3 \\
+CRSS & Very High & 19 & 74.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{CRSS weight sensitivity on the locked BDHS 2022 test set.}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Specification & Weights $(P,\text{SVI},\text{HDS})$ & Low & Moderate & High & Very High ($n$) \\
+\midrule
+Validation-derived & 0.85, 0.10, 0.05 & 2.02\% & 30.6\% & 48.3\% & 74.0\% (19) \\
+Prior heuristic & 0.60, 0.25, 0.15 & 2.23\% & 32.5\% & 51.7\% & --- (0) \\
+Balanced vulnerability & 0.50, 0.30, 0.20 & 2.45\% & 35.9\% & 75.3\% & --- (0) \\
+Probability-heavy & 0.70, 0.20, 0.10 & 2.10\% & 30.3\% & 51.2\% & 70.7\% (14) \\
+HDS-heavy & 0.60, 0.15, 0.25 & 2.23\% & 32.6\% & 51.1\% & --- (0) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S8. Subgroup Performance}
+\begin{table}[htbp]
+\centering
+\caption{Subgroup performance at Youden-optimal threshold (survey-weighted, locked BDHS 2022 test).}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+Subgroup & Group & $n$ & ROC-AUC & PR-AUC & Sens. & Spec. & PPV \\
+\midrule
+Residence & 1 & 2896 & 0.812 & 0.233 & 0.616 & 0.817 & 0.093 \\
+Residence & 2 & 5888 & 0.846 & 0.266 & 0.778 & 0.678 & 0.070 \\
+Wealth & 1 & 1881 & 0.852 & 0.321 & 0.825 & 0.603 & 0.088 \\
+Wealth & 5 & 1691 & 0.742 & 0.102 & 0.389 & 0.856 & 0.056 \\
+Education & 0 &  549 & 0.753 & 0.185 & 0.740 & 0.586 & 0.056 \\
+Education & 3 & 1567 & 0.838 & 0.173 & 0.584 & 0.908 & 0.113 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S9. Fairness Mitigation Comparison}
+\begin{table}[htbp]
+\centering
+\caption{Fairness gap comparison: pooled Youden vs.\ validation-fitted group prevalence-matched thresholds on locked test.}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Attribute & Strategy & DP gap & TPR gap & FPR gap & ECE gap \\
+\midrule
+Wealth & Pooled Youden & 0.266 & 0.437 & 0.252 & 0.007 \\
+Wealth & Group prevalence-matched & 0.021 & 0.380 & 0.022 & 0.007 \\
+Education & Pooled Youden & 0.322 & 0.176 & 0.322 & 0.012 \\
+Education & Group prevalence-matched & 0.019 & 0.098 & 0.019 & 0.012 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S10. Predictor Sensitivity Ablations}
+\begin{table}[htbp]
+\centering
+\caption{Predictor sensitivity ablations on locked BDHS 2022 test (fixed primary feature set minus excluded groups; XGBoost retrained per specification).}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Specification & Excluded & $n_{\text{feat}}$ & ROC-AUC & PR-AUC & $\Delta$ ROC \\
+\midrule
+Primary (interview-time) & --- & 30 & 0.834 & 0.253 & --- \\
+Exclude \texttt{m4} & \texttt{m4} & 29 & 0.796 & 0.122 & $-0.039$ \\
+Exclude \texttt{prior\_u5\_sibling} & sibling flag & 29 & 0.861 & 0.257 & $+0.026$ \\
+Exclude \texttt{m4} + sibling & both & 28 & 0.797 & 0.114 & $-0.037$ \\
+Exclude \texttt{m14,m15,m17} & health service & 27 & 0.873 & 0.269 & $+0.039$ \\
+Secondary (birth-time) & \texttt{m4,m14,m15,m17} & 26 & 0.788 & 0.105 & $-0.046$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S11. Robustness Probes}
+\begin{table}[htbp]
+\centering
+\caption{Feature perturbation and temporal stress-test results on the locked BDHS 2022 test set.}
+\small
+\begin{tabular}{lcc}
+\toprule
+Probe & Detail & $\Delta$ ROC-AUC or result \\
+\midrule
+Gaussian noise ($\sigma=0.1$) & Maternal age (\texttt{v012}) & $+0.013$ \\
+Gaussian noise ($\sigma=0.1$) & Other top-four features & $<0.012$ each \\
+Temporal stress test & First half of locked test set & ROC-AUC = 0.828 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S12. Submission Checklist Items}
+The following companion items are recommended at submission:
+\begin{itemize}
+\item completed TRIPOD+AI checklist;
+\item data-availability statement naming the DHS access process;
+\item code-availability statement naming GitHub and Zenodo release upon publication;
+\item ethics statement for de-identified secondary DHS data;
+\item optional deployment note clarifying that outputs support population prioritization rather than individual screening.
+\end{itemize}
+
+\end{document}

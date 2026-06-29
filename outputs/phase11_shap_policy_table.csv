@@ -1,0 +1,11 @@
+rank,feature,mean_abs_shap,policy_implication
+1,h22,1.63333,Water on premises → household WASH access
+2,h31,1.31703,Toilet facility → sanitation and hygiene infrastructure
+3,m4,0.50007,Breastfeeding duration → infant nutrition and lactation support
+4,bord_x_parity,0.37672,Birth order–parity interaction → reproductive health counseling
+5,bord,0.27452,Birth order → family planning counseling
+6,v201,0.24738,Parity → reproductive health services
+7,birth_interval,0.21036,Birth interval → birth spacing programs
+8,h11,0.17247,Water source → safe drinking water and WASH programs
+9,m14,0.0915,ANC visits → expand maternal health / antenatal care programs
+10,v012,0.08461,Maternal age → targeted maternal care for high-risk ages
