@@ -16,6 +16,7 @@
 \newcommand{\declarationspage}{%
   \clearpage
   \begingroup
+  \raggedright
   \sloppy
   \setlength{\parskip}{0.5\baselineskip}
   \section*{Data Availability}
@@ -24,16 +25,16 @@
   \section*{Code Availability}
   \phantomsection\label{sec:code_availability}
   The full analytic workflow is publicly available (release v1.0.0). The repository contains the pipeline (\texttt{src/cmrs\_pipeline.py}), export scripts (\texttt{scripts/}), pinned \texttt{requirements.txt}, and a README with step-by-step reproduction instructions (data-file names, temporal split, and locked-test evaluation protocol). BDHS microdata are not redistributed; researchers obtain child-recode files from the DHS Program under its access terms.\par\medskip
-  \noindent GitHub:\par
+  \noindent\textbf{GitHub}\par
   \githubrepo\par\medskip
-  \noindent Zenodo:\par
+  \noindent\textbf{Zenodo}\par
   \zenododoi
 
   \section*{Ethics Statement}
   This study used de-identified secondary DHS microdata released for research use by the DHS Program. No new human-subject contact or intervention was performed by the authors.
 
   \section*{Reporting Guidance}
-  Model development and reporting were aligned with TRIPOD+AI principles. A completed checklist and supplementary implementation details accompany the manuscript. Code and archived outputs are available at the GitHub and Zenodo links listed under Code Availability above.
+  Model development and reporting were aligned with TRIPOD+AI principles. A completed checklist and supplementary implementation details accompany the manuscript. Repository links are given under Code Availability.
   \endgroup
   \clearpage
 }
@@ -270,53 +271,10 @@ CRSS was partitioned into four tiers: Low ($[0,25)$), Moderate ($[25,50)$), High
 \section{Experiments}
 \label{sec:experiments}
 
-This section reports all empirical analyses conducted after defining the proposed method. Experiments followed a fixed temporal split (BDHS 2014 train; BDHS 2017--18 validation for selection; BDHS 2022 locked test) with no hyperparameter or calibration tuning on the test wave.
+This section reports locked-test performance and prespecified validation analyses supporting the framework claims. Extended robustness material---the design-choice grid, uncalibrated model comparison, train--validation drift, covariate-shift diagnostics, and full SHAP policy mapping---is consolidated in Supplementary Material (Tables S13--S19) to keep the main narrative focused on temporal validation, calibration, discrimination, and deployment interpretation.
 
-\subsection{Experimental Setup and Design Choices}
-All analyses were implemented in Python using scikit-learn, XGBoost, LightGBM, and SHAP. Table~\ref{tab:design_choices} summarizes methodological alternatives evaluated during pipeline development and the configuration retained for final reporting.
-
-\subsection{Implementation and Reproducibility}
-The workflow was organized in a single pipeline script
-(\texttt{src/cmrs\_pipeline.py}) with supporting export and sensitivity
-scripts under \texttt{scripts/}.
-
-Required package versions were pinned at the environment level, including
-pandas ($\geq$2.0), NumPy ($\geq$1.24), scikit-learn ($\geq$1.3),
-XGBoost ($\geq$2.0), LightGBM ($\geq$4.0), SHAP ($\geq$0.43),
-statsmodels ($\geq$0.14), SciPy ($\geq$1.11), Matplotlib ($\geq$3.7),
-and Seaborn ($\geq$0.13).
-
-Random seeds were fixed at 42 unless explicitly varied within bootstrap or
-stability procedures; for example, Elastic Net stability selection used
-\texttt{100 + b}, mutual-information bootstrap used \texttt{42 + b}, and
-calibration used 2-fold cross-validation. Exact defaults,
-feature-engineering rules, and supplementary run artifacts are summarized in
-Supplementary Material. The complete workflow is publicly available at GitHub and Zenodo (release v1.0.0; Section~\ref{sec:code_availability}).
-
-\begin{table}[pos=htbp]
-  \centering
-  \caption{Experimental design choices evaluated in pipeline development.}
-  \label{tab:design_choices}
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}X@{}}
-    \toprule
-    Component & Alternatives tried & Retained configuration \\
-    \midrule
-    Outcome definition & Child dead at interview (\texttt{b5=0}) only & Under-five death: \texttt{b5=0} and \texttt{b7<60} months \\
-    Class imbalance & SMOTE / SMOTE-ENN resampling & Cost-sensitive learning with \texttt{v005}; no synthetic oversampling \\
-    Feature encoding & Train+test joint label encoding & Train-only one-hot with unknown-level test indicator \\
-    Latent constructs & SHAP-ranked features in models & Exploratory PCA indices for CRSS only (not prediction) \\
-    Feature selection & Single method (MI, Boruta, or Elastic Net) & Consensus voting ($\geq$2 of 3 methods) \\
-    Cross-validation & Random $k$-fold & GroupKFold on PSU (\texttt{v021}) \\
-    Predictive models & LR, RF, XGBoost, LightGBM & Composite score on 2017--18 validation; XGBoost + isotonic selected \\
-    Calibration & None, isotonic, Platt sigmoid & Compared on validation; isotonic XGBoost retained; test evaluated once \\
-    Explainability & Logistic coefficients only & XGBoost SHAP (primary) + logistic benchmark + policy mapping \\
-    Uncertainty & Point estimates only & Cluster- and stratum--cluster bootstrap; Taylor-linearized cluster SE \\
-    Predictor ablation & Single specification & Multi-specification fixed-feature ablation battery (Supplementary Table S10) \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+\subsection{Experimental Setup}
+All analyses were implemented in Python (scikit-learn, XGBoost, LightGBM, SHAP). Methodological alternatives evaluated during pipeline development and retained defaults are summarized in Supplementary Table S13; implementation and environment details appear in Supplementary Section S1 and in Section~\ref{sec:code_availability}.
 
 \subsection{Cohort and Feature Selection Outcome}
 Figure~\ref{fig:target} shows survey-weighted U5M prevalence in the 2014 training, 2017--18 validation, and 2022 test cohorts (4.10\%, 4.01\%, and 3.01\%, respectively). Consensus feature selection with mandatory epidemiological core retention yielded 30 predictors (Table~\ref{tab:features}). First-component PCA explained variance in 2014 training was 45.2\% (SVI), 36.1\% (HDS), 49.7\% (BRI), and 66.9\% (maternal domain).
@@ -353,10 +311,12 @@ Figure~\ref{fig:target} shows survey-weighted U5M prevalence in the 2014 trainin
     \bottomrule
   \end{tabular}
 \end{table}
-\subsection{Model Comparison}
-Table~\ref{tab:model_comparison} summarizes uncalibrated performance on the BDHS 2017--18 validation split used for model ranking. Logistic regression achieved the highest validation composite score (0.872) owing to low ECE (0.008), although uncalibrated XGBoost ranked highest on validation ROC-AUC (0.888) and PR-AUC (0.381). After post-hoc calibration selection on validation (Table~\ref{tab:calibration}), \textbf{calibrated XGBoost with isotonic regression} was retained and evaluated once on the locked 2022 test set (test ROC-AUC = 0.834; PR-AUC = 0.253).
+\subsection{Model Selection and Statistical Comparisons}
+On the BDHS 2017--18 validation split, uncalibrated XGBoost ranked highest on ROC-AUC (0.888) and PR-AUC (0.381), whereas logistic regression achieved the lowest ECE (0.008; Supplementary Table S14). After post-hoc calibration selection on validation (Supplementary Table S16), \textbf{calibrated XGBoost with isotonic regression} was retained and evaluated once on the locked 2022 test set (ROC-AUC = 0.834; PR-AUC = 0.253). XGBoost showed moderate train--validation separation (train ROC-AUC = 0.954 vs.\ validation 0.888; Supplementary Table S15).
 
-Pairwise cluster-bootstrap comparisons on the validation split (Table~\ref{tab:pairwise_auc}) showed that XGBoost exceeded logistic regression, LightGBM, and random forest with 95\% CIs for $\Delta$ROC-AUC that excluded zero. On the locked test set, the primary calibrated model exceeded the secondary birth-time model ($\Delta$ROC-AUC = 0.047; 95\% CI: 0.027--0.066). We therefore describe comparative performance using interval-based significance rather than uncorrected point estimates alone.
+Pairwise cluster-bootstrap comparisons on the validation split (Table~\ref{tab:pairwise_auc}) showed that XGBoost exceeded logistic regression, LightGBM, and random forest with 95\% CIs for $\Delta$ROC-AUC that excluded zero. On the locked test set, the primary calibrated model exceeded the secondary birth-time model ($\Delta$ROC-AUC = 0.047; 95\% CI: 0.027--0.066). Comparative performance is therefore summarized using interval-based significance rather than uncorrected point estimates alone.
+
+Staged baseline checks (Supplementary Table S3) indicated that gains were distributed across survey-aware design and feature-domain enrichment rather than tree boosting alone.
 
 \begin{table}[pos=htbp]
   \centering
@@ -375,102 +335,20 @@ Pairwise cluster-bootstrap comparisons on the validation split (Table~\ref{tab:p
   \end{tabular}
 \end{table}
 
-\begin{table}[pos=htbp]
-  \centering
-  \caption{Uncalibrated model comparison on BDHS 2017--18 validation data (survey-weighted metrics; used for ranking only).}
-  \label{tab:model_comparison}
-  \begin{tabular}{lcccccc}
-    \toprule
-    Model & ROC-AUC & PR-AUC & Brier & ECE & Prob.\ shift & Composite \\
-    \midrule
-    Logistic regression & 0.873 & 0.222 & 0.034 & 0.008 & 0.001 & 0.872 \\
-    XGBoost             & 0.888 & 0.381 & 0.115 & 0.194 & 0.018 & 0.865 \\
-    LightGBM            & 0.867 & 0.347 & 0.033 & 0.022 & 0.015 & 0.862 \\
-    Random forest       & 0.850 & 0.298 & 0.033 & 0.008 & 0.002 & 0.849 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-\subsection{Staged Baseline Checks}
-To separate framework value from model-family choice, we ran a compact supplementary baseline ladder on the 2014$\rightarrow$2022 train--test comparison using a harmonized feature scaffold. Survey-weighted logistic regression achieved ROC-AUC 0.720 with a compact baseline set, which rose to 0.761 after adding geographic and health-service covariates; calibrated XGBoost on the same enriched feature scaffold achieved ROC-AUC 0.764, and a weighted Cox proportional-hazards comparator achieved ROC-AUC 0.759 (Supplementary Material). These checks suggest that performance gains arise from temporally validated survey-aware design and epidemiologically informed feature construction, not from tree boosting alone.
-
-\subsection{Temporal Generalization}
-Table~\ref{tab:temporal} reports train (2014) versus validation (2017--18) discrimination drift for uncalibrated models. XGBoost showed moderate overfitting on training (ROC-AUC = 0.954) but retained strong validation performance (0.888). Locked test evaluation after calibration is reported in Section~\ref{sec:experiments} (Discrimination).
-
-\begin{table}[pos=htbp]
-  \centering
-  \caption{Temporal validation summary (BDHS 2014 train $\rightarrow$ BDHS 2017--18 validation, survey-weighted, uncalibrated).}
-  \label{tab:temporal}
-  \begin{tabular}{lcccc}
-    \toprule
-    Model & Train ROC-AUC & Val.\ ROC-AUC & Val.\ PR-AUC & Brier drift \\
-    \midrule
-    XGBoost             & 0.954 & 0.888 & 0.381 &  0.000 \\
-    LightGBM            & 1.000 & 0.867 & 0.347 &  0.030 \\
-    Random forest       & 1.000 & 0.850 & 0.298 &  0.028 \\
-    Logistic regression & 0.861 & 0.873 & 0.222 & $-0.001$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-\subsection{Calibration Experiment}
-Table~\ref{tab:calibration} presents weighted calibration metrics on the validation split used for selection. Calibrated XGBoost (isotonic) achieved the best validation composite score (0.876) with validation Brier = 0.032 and ECE = 0.006. On the locked 2022 test set, the same configuration yielded ROC-AUC = 0.834, PR-AUC = 0.253, Brier = 0.032, and ECE = 0.006 (post-selection evaluation). Table~\ref{tab:calibration_diagnostics} reports supplementary calibration-in-the-large, intercept, and slope diagnostics for the final locked-test model; the slope remained close to 1 and the modest negative calibration-in-the-large value indicates slight average overprediction.
-
-\begin{table}[pos=htbp]
-  \centering
-  \caption{Locked-test calibration diagnostics for the final calibrated XGBoost model (BDHS 2022).}
-  \label{tab:calibration_diagnostics}
-  \small
-  \begin{tabular}{lc}
-    \toprule
-    Diagnostic & Value \\
-    \midrule
-    Calibration-in-the-large ($\overline{y-p}$, weighted) & $-0.0115$ \\
-    Calibration intercept & $-0.3403$ \\
-    Calibration slope & $1.0232$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[pos=htbp]
-  \centering
-  \caption{Top calibrated configurations on BDHS 2017--18 validation (survey-weighted; selection split).}
-  \label{tab:calibration}
-  \begin{tabular}{llcccc}
-    \toprule
-    Model & Method & ROC-AUC & PR-AUC & Brier & ECE \\
-    \midrule
-    XGBoost & Isotonic & 0.877 & 0.348 & 0.032 & 0.006 \\
-    XGBoost & Sigmoid  & 0.876 & 0.360 & 0.033 & 0.008 \\
-    Logistic & Sigmoid  & 0.868 & 0.205 & 0.035 & 0.006 \\
-    LightGBM & Isotonic & 0.864 & 0.308 & 0.033 & 0.005 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\subsection{Locked-Test Performance}
+\textbf{Calibration.} On the locked 2022 test set, the validation-selected calibrated XGBoost model yielded ROC-AUC = 0.834, PR-AUC = 0.253, Brier = 0.032, and ECE = 0.006. Supplementary calibration-in-the-large, intercept, and slope diagnostics (Supplementary Table S5) remained acceptable (slope $\approx 1$; slight average overprediction). Figure~\ref{fig:calibration} shows the weighted reliability diagram.
 
 \casinlinefig[0.75\linewidth]{figures/phase10_calibration_curve.png}{Weighted calibration curve (reliability diagram) for calibrated XGBoost on BDHS 2022 test data (DHS sampling weights applied).}{fig:calibration}
-\subsection{Discrimination and Uncertainty Quantification}
-On the locked 2022 test set, the validation-selected primary model achieved ROC-AUC = 0.834 and PR-AUC = 0.253 (survey-weighted). Cluster-bootstrap 95\% CIs were ROC-AUC [0.814, 0.856] and PR-AUC [0.207, 0.301]; stratum--cluster bootstrap CIs were ROC-AUC [0.789, 0.877] and PR-AUC [0.206, 0.301] (Table~\ref{tab:uncertainty}). Taylor-linearized cluster SE for weighted test prevalence was 0.30\% (95\% CI: 2.71--3.31\%). Under weighted U5M prevalence of approximately 3\% on the 2022 test set, the no-skill PR-AUC baseline is $\approx 0.03$; the observed PR-AUC is approximately eightfold this benchmark, indicating meaningful ranking improvement for a rare population outcome while remaining unsuitable for high-confidence individual binary classification. The magnitude of ROC-AUC (0.83 rather than near-perfect discrimination) is consistent with strict train--validation--test separation and with predictors constrained to deployment-time availability (Table~\ref{tab:predictor_timing}). Pairwise cluster-bootstrap comparisons (Table~\ref{tab:pairwise_auc}) support statistically discernible differences for key model contrasts on validation and locked test. Figure~\ref{fig:rocpr} shows ROC and precision--recall curves; operating-point metrics appear in Table~\ref{tab:operating}.
 
-\begin{table}[pos=htbp]
-  \centering
-  \caption{Survey-design uncertainty on locked BDHS 2022 test set ($N=8{,}784$).}
-  \label{tab:uncertainty}
-  \small
-  \begin{tabular}{llcc}
-    \toprule
-    Quantity & Method & Estimate & 95\% CI \\
-    \midrule
-    ROC-AUC & Cluster bootstrap (PSU) & 0.834 & [0.814, 0.856] \\
-    ROC-AUC & Stratum--cluster bootstrap & 0.834 & [0.789, 0.877] \\
-    PR-AUC & Cluster bootstrap (PSU) & 0.253 & [0.207, 0.301] \\
-    PR-AUC & Stratum--cluster bootstrap & 0.253 & [0.206, 0.301] \\
-    U5M prevalence & Taylor-linearized (cluster) & 3.01\% & [2.71, 3.31]\% \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\textbf{Discrimination and uncertainty.} Cluster-bootstrap 95\% CIs were ROC-AUC [0.814, 0.856] and PR-AUC [0.207, 0.301]; stratum--cluster bootstrap CIs were ROC-AUC [0.789, 0.877] and PR-AUC [0.206, 0.301] (Supplementary Table S19). Taylor-linearized cluster SE for weighted test prevalence was 0.30\% (95\% CI: 2.71--3.31\%). Under 3\% prevalence, the no-skill PR-AUC baseline is $\approx 0.03$; the observed PR-AUC is approximately eightfold this benchmark. ROC-AUC of 0.83 is consistent with strict temporal separation and deployment-time predictors (Table~\ref{tab:predictor_timing}). Figure~\ref{fig:rocpr} shows ROC and precision--recall curves.
 
 \casinlinefig[\linewidth]{figures/roc_pr_curves.png}{Discrimination curves for calibrated U5M risk predictions on BDHS 2022 (survey-weighted ROC and precision--recall curves).}{fig:rocpr}
-\subsection{Classification Operating Points}
-Table~\ref{tab:operating} reports weighted classification metrics at three prespecified thresholds on the locked test set. Under 3\% prevalence, the default 0.50 threshold yielded moderate sensitivity (0.136) but high specificity (0.997); the Youden-optimal threshold (0.047, fit on training calibrated probabilities) balanced sensitivity (0.735) and specificity (0.715) but yielded low PPV (0.074). These operating-point results reinforce that the framework supports \textbf{population-level risk stratification}---ranking households or areas for outreach---rather than operational screening of individual children at acceptable positive predictive accuracy.
+
+\textbf{Operating points.} At the default 0.50 threshold, sensitivity was 0.136 and specificity 0.997; at the train-fitted Youden threshold (0.047), sensitivity was 0.735, specificity 0.715, and PPV 0.074 (Table~\ref{tab:operating}). These results support population-level risk stratification rather than individual child screening.
+
+\textbf{Decision analysis.} Net benefit exceeded treat-none for $p_t \in [0.01, 0.17]$ and treat-all for $p_t \in [0.01, 0.03]$, with positive model net benefit at $p_t = 0.05$ (Figure~\ref{fig:dca}).
+
+\casinlinefig[0.75\linewidth]{figures/decision_curve_analysis.png}{Decision curve analysis (Vickers net benefit) for calibrated U5M predictions on BDHS 2022, compared with treat-all and treat-none strategies.}{fig:dca}
 
 \begin{table}[pos=htbp]
   \centering
@@ -486,71 +364,20 @@ Table~\ref{tab:operating} reports weighted classification metrics at three presp
     \bottomrule
   \end{tabular}
 \end{table}
-\subsection{Temporal Covariate Drift}
-Table~\ref{tab:drift} reports the largest Wasserstein shifts among selected predictors between BDHS 2014 training and BDHS 2022 test encoded features. Postnatal care (\texttt{m15}), tetanus protection (\texttt{m17}), and age at first birth (\texttt{v212}) showed the greatest distributional change, consistent with evolving maternal-health reporting between survey rounds.
 
-\begin{table}[pos=htbp]
-  \centering
-  \caption{Temporal covariate drift among selected predictors (2014 train $\rightarrow$ 2022 locked test).}
-  \label{tab:drift}
-  \small
-  \begin{tabular}{lccc}
-    \toprule
-    Feature & Domain & Wasserstein & PSI \\
-    \midrule
-    m15            & HDS         & 0.465 & 0.176 \\
-    m17            & HDS         & 0.384 & 0.111 \\
-    v212           & Maternal    & 0.312 & 0.110 \\
-    m4             & HDS         & 0.280 & 0.022 \\
-    birth\_interval & BRI        & 0.216 & 0.049 \\
-    v012           & Maternal    & 0.203 & 0.054 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Decision Curve Analysis}
-Figure~\ref{fig:dca} presents net-benefit curves on the calibrated XGBoost model. The model exceeded treat-none for threshold probabilities $p_t \in [0.01, 0.17]$ and exceeded treat-all for $p_t \in [0.01, 0.03]$, with peak survey-weighted net benefit $\approx 0.025$ at $p_t = 0.01$. At a threshold probability of 0.05, model net benefit remained positive (0.009) while treat-all was negative ($-0.021$), corresponding to roughly 30 additional true-positive-equivalent targeting decisions per 1{,}000 households at that threshold. Treat-all net benefit became negative beyond $p_t \approx 0.03$, reflecting the cost of universal intervention under 3\% prevalence.
-
-\casinlinefig[0.75\linewidth]{figures/decision_curve_analysis.png}{Decision curve analysis (Vickers net benefit) for calibrated U5M predictions on BDHS 2022, compared with treat-all and treat-none strategies.}{fig:dca}
-\subsection{Explainability Experiment}
-Table~\ref{tab:shap_policy} maps the top ten XGBoost SHAP features on the 2022 test sample to policy domains. Water on premises (\texttt{h22}) and toilet facility (\texttt{h31}) ranked first and second, followed by breastfeeding duration (\texttt{m4}), birth-order interactions, and water source (\texttt{h11}). Figure~\ref{fig:shap} shows the global SHAP summary; Figures~\ref{fig:shap_temporal} and~\ref{fig:waterfall} assess temporal stability and local attribution.
+\subsection{Explainability and Secondary Analyses}
+Global SHAP attributions for calibrated XGBoost (Figure~\ref{fig:shap}) ranked water on premises (\texttt{h22}), toilet facility (\texttt{h31}), breastfeeding duration (\texttt{m4}), and water source (\texttt{h11}) among the strongest markers. Temporal SHAP stability, a local waterfall exemplar, covariate-drift metrics, subgroup fairness gaps, predictor ablations, and CRSS sensitivity are reported in Supplementary Material (Tables S6 and S8--S11; Figures in supplement where applicable).
 
 \casinlinefig[\linewidth]{figures/phase11_shap_summary_global.png}{Global SHAP summary plot for calibrated XGBoost (post-hoc interpretation only).}{fig:shap}
 
-\begin{table}[pos=htbp]
-  \centering
-  \caption{Top-10 SHAP-based predictive domain mapping (BDHS 2022 locked test; associative, not causal).}
-  \label{tab:shap_policy}
-  \small
-  \begin{tabular}{clcp{6.5cm}}
-    \toprule
-    Rank & Feature & Mean $|\text{SHAP}|$ & Predictive domain \\
-    \midrule
-    1  & h22          & 1.633 & Water on premises $\rightarrow$ household WASH access \\
-    2  & h31          & 1.317 & Toilet facility $\rightarrow$ sanitation infrastructure \\
-    3  & m4           & 0.500 & Breastfeeding duration $\rightarrow$ infant nutrition support \\
-    4  & bord\_x\_parity & 0.377 & Birth order--parity interaction $\rightarrow$ reproductive counseling \\
-    5  & bord         & 0.275 & Birth order $\rightarrow$ family planning counseling \\
-    6  & v201         & 0.247 & Parity $\rightarrow$ reproductive health services \\
-    7  & birth\_interval & 0.210 & Birth spacing $\rightarrow$ birth-interval programs \\
-    8  & h11          & 0.172 & Water source $\rightarrow$ safe drinking water programs \\
-    9  & m14          & 0.092 & Antenatal care $\rightarrow$ maternal health outreach \\
-    10 & v012         & 0.085 & Maternal age $\rightarrow$ targeted maternal care \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\casinlinefig[\linewidth]{figures/phase11_temporal_shap_comparison.png}{Temporal comparison of mean $|\text{SHAP}|$ for top features (post-hoc XGBoost explainer).}{fig:shap_temporal}
-
-\casinlinefig[0.7\linewidth]{figures/phase11_waterfall_0.png}{Local SHAP waterfall plot for an exemplar child in the BDHS 2022 test sample.}{fig:waterfall}
-\subsection{Subgroup Performance, Robustness, and Fairness}
+\subsection{Robustness and Fairness Summary}
 Survey-weighted discrimination at the pooled Youden-optimal threshold remained moderate-to-strong across residence, wealth, and education strata on the locked test set (ROC-AUC 0.74--0.85; Supplementary Table S8). Feature-level input perturbation (Gaussian noise, $\sigma = 0.1$, top five features) changed ROC-AUC by at most $+0.013$; temporal stress testing on the first half of the test set yielded ROC-AUC = 0.828 (Supplementary Table S11).
 
 Retraining the primary XGBoost pipeline on the locked 30-feature set with prespecified exclusions (no re-selection) confirmed absence of household and cluster identifiers from the feature matrix. Excluding \texttt{m4} reduced ROC-AUC by 0.039, whereas excluding \texttt{prior\_u5\_sibling} increased ROC-AUC to 0.861; the secondary birth-time model yielded ROC-AUC = 0.788 and PR-AUC = 0.105 (Supplementary Table S10). \texttt{m4} is interpreted associatively in the primary interview-time model only \cite{victora2016}.
 
-At the pooled Youden threshold (0.047), the largest cross-group gaps were wealth-group TPR (0.44) and education-group FPR and demographic parity (both 0.32). Validation-fitted group prevalence-matched thresholds reduced demographic-parity and FPR gaps for education and wealth without retraining, but wealth-group TPR remained elevated (0.38), reflecting the trade-off between equalized odds and calibration under unequal base rates \cite{chouldechova2017} (Supplementary Tables S4 and S9).
+At the pooled Youden threshold (0.047), the largest cross-group gaps were wealth-group TPR (0.44) and education-group FPR and demographic parity (both 0.32). Validation-fitted group prevalence-matched thresholds reduced demographic-parity and FPR gaps for education and wealth without retraining, but wealth-group TPR remained elevated (0.38) (Supplementary Tables S4 and S9). The largest covariate shifts between 2014 and 2022 involved postnatal care (\texttt{m15}), tetanus protection (\texttt{m17}), and age at first birth (\texttt{v212}; Supplementary Table S17).
 
-\subsection{CRSS Stratification vs.\ Calibrated Probabilities}
+\subsection{CRSS vs.\ Calibrated Probabilities}
 On the locked BDHS 2022 test cohort, CRSS tiers showed monotonic observed mortality from Low (2.0\%) through Moderate (30.6\%) and High (48.3\%) to Very High (74.0\%; $n=19$). Calibrated probabilities alone achieved similar ranking performance (ROC-AUC = 0.834 vs.\ 0.828 for CRSS as a score), so CRSS is retained only as a secondary policy-communication layer rather than a predictive improvement. Full tier summaries, uncertainty intervals, and weight-sensitivity analyses appear in Supplementary Material (Table S6).
 
 \section{Discussion}
@@ -562,30 +389,15 @@ At the Youden threshold, PPV was 7.4\%. Outputs therefore prioritize populations
 
 \textbf{Performance attribution and interpretation.} Multi-specification ablations (Supplementary Table S10) show that discrimination is not driven by household identifiers or any single variable. Removing \texttt{prior\_u5\_sibling} increased ROC-AUC despite epidemiological importance, consistent with redundancy among sibling history, birth order, parity, birth spacing, wealth, WASH, and maternal and geographic factors already in the model; we retain the variable for interpretability, not maximal AUC. WASH variables likely emerged strongly because they aggregate multiple downstream hazards---diarrhoeal disease exposure, infrastructure deprivation, and household environmental disadvantage---that remain relatively stable across DHS waves \cite{walker2013,black2010,mazumder2024stagnant}. In contrast, some health-service variables are more policy-responsive and therefore less stable as long-horizon ranking anchors.
 
-Post-hoc isotonic calibration was essential for calibrated population probabilities from tree ensembles. The fact that discrimination remained respectable while calibration also remained acceptable suggests that temporal drift between 2014 and 2022 altered the distribution of risk more than the broad ordering of households. In practical terms, the model preserved relative ranking information even as the national prevalence declined and service coverage evolved across waves.
+Post-hoc isotonic calibration was essential for calibrated population probabilities from tree ensembles. Covariate drift was largest for maternal-health service variables (Supplementary Table S17), suggesting that temporal change altered risk distributions more than broad household ranking.
 
 \textbf{CRSS role.} CRSS is retained only as a secondary policy index for graduated population targeting (Supplementary Table S6). Because calibrated probabilities alone achieved similar ROC-AUC, CRSS should not be interpreted as a better predictive model. Its value is communicative rather than inferential, and cluster-bootstrap CIs show wide uncertainty for High and Very High tiers ($n=56$ and $n=19$); upper-tier rates should therefore be interpreted cautiously until replicated.
 
-\textbf{Fairness.} Pooled Youden thresholds yielded large cross-group gaps. Validation-fitted group prevalence-matched thresholds reduced demographic-parity and FPR gaps for education and wealth without retraining (Supplementary Table S9); TPR equalization across wealth groups remained difficult under unequal base rates \cite{chouldechova2017}. This pattern is plausible because wealth captures both baseline-risk differences and differential separability of observed predictors, making threshold adjustment alone insufficient to equalize sensitivity.
+\textbf{Fairness.} Pooled Youden thresholds yielded large cross-group gaps. Validation-fitted group prevalence-matched thresholds reduced demographic-parity and FPR gaps for education and wealth without retraining (Supplementary Table S9); TPR equalization across wealth groups remained difficult under unequal base rates \cite{chouldechova2017}.
+
+\textbf{Policy translation.} Outputs support population-level prioritization, not individual screening (PPV = 7.4\% at Youden threshold). WASH markers (\texttt{h22}, \texttt{h31}, \texttt{h11}; Supplementary Table S18) and high-CRSS strata (Supplementary Table S6) suggest targeting household sanitation and safe water alongside maternal immunization and case management where prior sibling death (\texttt{prior\_u5\_sibling}) co-occurs with poverty--education disadvantage (\texttt{edu\_x\_wealth}). Prevalence-informed thresholds (Table~\ref{tab:operating}) and, where needed, group prevalence-matched thresholds (Supplementary Table S9) are preferable to a default 0.50 cutoff.
 
 \textbf{Breastfeeding duration (\texttt{m4}).} \texttt{m4} should be interpreted associatively in the primary interview-time model only; the secondary birth-time model excludes it.
-
-\section{Policy Implications}
-Results support \textbf{population-level risk stratification and programme prioritization}, not individual child screening. At Youden-optimal classification (PPV = 7.4\%), flagged children are predominantly false positives; discrimination and CRSS tiers are better used to rank geographic areas, service domains, and household profiles for outreach intensity.
-
-The experimental results suggest a two-layer translation strategy: (i) predictive attributions identify \textit{which} modifiable domains co-occur with elevated population risk, and (ii) CRSS tiers identify \textit{where} to concentrate programmatic resources at scale. All recommendations below are associative and should be weighed alongside established causal evidence and programmatic feasibility.
-
-\textbf{WASH and sanitation.} Water on premises (\texttt{h22}), toilet facility (\texttt{h31}), and water source (\texttt{h11}) were the strongest SHAP markers (Table~\ref{tab:shap_policy}). These findings support prioritization of household WASH outreach in high-CRSS strata (Supplementary Table S6).
-
-\textbf{Maternal and child health.} Prior sibling under-five death (\texttt{prior\_u5\_sibling}) and tetanus protection (\texttt{m17}) ranked among strong predictors, consistent with intensified household case management and maternal immunization in high-risk strata. Breastfeeding duration (\texttt{m4}) is discussed separately above because of its dual interpretation as nutrition exposure and possible illness-related truncation.
-
-\textbf{Equity-focused social protection.} The education--wealth interaction (\texttt{edu\_x\_wealth}) and wealth one-hot levels indicate elevated predicted risk where poverty and low education co-occur. Subgroup performance under a pooled Youden threshold showed heterogeneous sensitivity (Supplementary Table S8).
-
-\textbf{Subnational planning.} Division and administrative-zone indicators (\texttt{v024\_*}, \texttt{v023\_*}) appeared in the selected feature set, supporting geographically targeted outreach alongside CRSS tiers.
-
-\textbf{Graduated response using CRSS.} CRSS enables tiered programmatic response where observed mortality rises from Low (2.02\%) through Moderate (30.6\%) and High (48.3\%) under validation-derived weights (Supplementary Table S6); the Very High tier ($n=19$) showed the highest point estimate (74.0\%) but should be interpreted cautiously given small cell counts.
-
-\textbf{Operational thresholds.} Program planners should use prevalence-informed thresholds rather than default 0.50 cutoffs (Table~\ref{tab:operating}). Where equity of flagging rates matters, validation-fitted group prevalence-matched thresholds (Supplementary Table S9) reduced demographic-parity gaps to $\approx$0.02 for wealth and education on the locked test set. Survey-weighted training and cluster-aware evaluation should be preserved when redeploying on future BDHS waves.
 
 \section{Limitations}
 Several limitations should be noted. First, temporal external validation within Bangladesh does not establish geographic transportability. Planned next steps include applying the fixed pipeline to additional DHS child-records surveys with harmonized KR variables (e.g., Nepal, India, Pakistan) and reporting discrimination, calibration, and subgroup-gap decay across national contexts before any multi-country deployment claims. Second, DHS cross-sections are not longitudinal birth cohorts, so retrospective timing of health-service and feeding variables (Tables~\ref{tab:predictor_timing}, \ref{tab:deployment_scenarios}) limits causal interpretation despite the secondary birth-time model. Third, residual confounding, measurement error, and maternal recall bias may affect both predictors and reported child outcomes. Fourth, SHAP explanations are post-hoc and model-dependent rather than causal. Fifth, discrimination CIs used cluster and stratum--cluster bootstrap methods; full Taylor-linearized ROC-AUC variance would require specialized survey software. Sixth, at Youden threshold PPV = 7.4\%, limiting individual screening use; outputs are intended for population-level prioritization. Seventh, prevalence-matched thresholds reduced but did not eliminate wealth-group TPR disparities. Eighth, CRSS upper tiers have wide cluster-bootstrap CIs (Supplementary Table S6; Very High $n=19$), reinforcing that CRSS should remain a secondary communication tool. Finally, the 30-feature cap limited geographic dummy levels, and prior sibling death may partly proxy unmeasured household frailty despite the ablation battery (Supplementary Table S10).
@@ -594,7 +406,9 @@ Several limitations should be noted. First, temporal external validation within 
 \section{Conclusion}
 We proposed and validated a survey-weighted, three-split temporally validated framework for under-five mortality population risk stratification using Bangladesh DHS data. The primary interview-time surveillance model is the intended deployment target for household risk surveillance at survey time; the secondary birth-time model addresses restrictive prospective settings. The pipeline offers a reproducible template for nationally representative child mortality prioritization in Bangladesh and analogous DHS settings.
 
-The survey-weighted framework achieved locked-test discrimination on BDHS 2022 (ROC-AUC = 0.834; 95\% CI: 0.814--0.856; PR-AUC = 0.253) with survey-appropriate calibration and explainability triangulation. Principal findings include: (i) strict train--validation--test separation yields defensible effect sizes; (ii) primary versus secondary deployment models clarify predictor timing; (iii) post-hoc calibration supports population-level probability estimates; (iv) low PPV at Youden threshold (7.4\%) limits individual screening use; (v) WASH and birth-risk features rank consistently in SHAP attributions; and (vi) CRSS is, at most, a secondary communication layer rather than a predictive advance. Future work will evaluate geographic external validity in additional South Asian DHS settings with harmonized child-records variables, assess in-training fairness constraints, and extend geospatial PSU mapping for district-level prioritization.
+The survey-weighted framework achieved locked-test discrimination on BDHS 2022 (ROC-AUC = 0.834; 95\% CI: 0.814--0.856; PR-AUC = 0.253) with survey-appropriate calibration and explainability triangulation.
+
+Principal findings include: (i) strict train--validation--test separation yields defensible effect sizes; (ii) primary versus secondary deployment models clarify predictor timing; (iii) post-hoc calibration supports population-level probability estimates; (iv) low PPV at Youden threshold (7.4\%) limits individual screening use; (v) WASH and birth-risk features rank consistently in SHAP attributions; and (vi) CRSS is, at most, a secondary communication layer rather than a predictive advance. Future work will evaluate geographic external validity in additional South Asian DHS settings with harmonized child-records variables, assess in-training fairness constraints, and extend geospatial PSU mapping for district-level prioritization.
 
 \declarationspage
 

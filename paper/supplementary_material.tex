@@ -14,7 +14,7 @@
 \maketitle
 
 \section*{Purpose}
-This supplement retains implementation details and secondary analyses that support the main manuscript but were moved out of the main narrative to preserve focus on the core methodological framework: survey-weighted fitting, strict temporal validation, calibration, and design-aware uncertainty.
+This supplement retains implementation details and secondary robustness analyses moved out of the main narrative to preserve focus on survey-weighted fitting, strict temporal validation, locked-test discrimination, calibration, and deployment interpretation. Main-text Results cite Supplementary Tables S3 and S6--S19 for extended grids, drift diagnostics, subgroup outputs, and sensitivity batteries.
 
 \section*{S1. Reproducibility Summary}
 \begin{table}[htbp]
@@ -251,5 +251,142 @@ The following companion items are recommended at submission:
 \item ethics statement for de-identified secondary DHS data;
 \item optional deployment note clarifying that outputs support population prioritization rather than individual screening.
 \end{itemize}
+
+\section*{S13. Experimental Design Choices}
+\begin{table}[htbp]
+\centering
+\caption{Methodological alternatives evaluated during pipeline development and retained configuration.}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}p{0.30\linewidth}X@{}}
+\toprule
+Component & Alternatives tried & Retained configuration \\
+\midrule
+Outcome definition & Child dead at interview (\texttt{b5=0}) only & Under-five death: \texttt{b5=0} and \texttt{b7<60} months \\
+Class imbalance & SMOTE / SMOTE-ENN resampling & Cost-sensitive learning with \texttt{v005}; no synthetic oversampling \\
+Feature encoding & Train+test joint label encoding & Train-only one-hot with unknown-level test indicator \\
+Latent constructs & SHAP-ranked features in models & Exploratory PCA indices for CRSS only (not prediction) \\
+Feature selection & Single method (MI, Boruta, or Elastic Net) & Consensus voting ($\geq$2 of 3 methods) \\
+Cross-validation & Random $k$-fold & GroupKFold on PSU (\texttt{v021}) \\
+Predictive models & LR, RF, XGBoost, LightGBM & Composite score on 2017--18 validation; XGBoost + isotonic selected \\
+Calibration & None, isotonic, Platt sigmoid & Compared on validation; isotonic XGBoost retained; test evaluated once \\
+Explainability & Logistic coefficients only & XGBoost SHAP (primary) + logistic benchmark + policy mapping \\
+Uncertainty & Point estimates only & Cluster- and stratum--cluster bootstrap; Taylor-linearized cluster SE \\
+Predictor ablation & Single specification & Multi-specification fixed-feature ablation battery (Table S10) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{S14. Uncalibrated Model Comparison (Validation)}
+\begin{table}[htbp]
+\centering
+\caption{Uncalibrated model comparison on BDHS 2017--18 validation data (survey-weighted metrics; ranking split only).}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Model & ROC-AUC & PR-AUC & Brier & ECE & Prob.\ shift & Composite \\
+\midrule
+Logistic regression & 0.873 & 0.222 & 0.034 & 0.008 & 0.001 & 0.872 \\
+XGBoost             & 0.888 & 0.381 & 0.115 & 0.194 & 0.018 & 0.865 \\
+LightGBM            & 0.867 & 0.347 & 0.033 & 0.022 & 0.015 & 0.862 \\
+Random forest       & 0.850 & 0.298 & 0.033 & 0.008 & 0.002 & 0.849 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S15. Train--Validation Temporal Summary}
+\begin{table}[htbp]
+\centering
+\caption{Temporal validation summary (BDHS 2014 train $\rightarrow$ BDHS 2017--18 validation; survey-weighted; uncalibrated).}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Model & Train ROC-AUC & Val.\ ROC-AUC & Val.\ PR-AUC & Brier drift \\
+\midrule
+XGBoost             & 0.954 & 0.888 & 0.381 &  0.000 \\
+LightGBM            & 1.000 & 0.867 & 0.347 &  0.030 \\
+Random forest       & 1.000 & 0.850 & 0.298 &  0.028 \\
+Logistic regression & 0.861 & 0.873 & 0.222 & $-0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S16. Calibration Method Comparison (Validation)}
+\begin{table}[htbp]
+\centering
+\caption{Top calibrated configurations on BDHS 2017--18 validation (survey-weighted; selection split).}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Model & Method & ROC-AUC & PR-AUC & Brier & ECE \\
+\midrule
+XGBoost & Isotonic & 0.877 & 0.348 & 0.032 & 0.006 \\
+XGBoost & Sigmoid  & 0.876 & 0.360 & 0.033 & 0.008 \\
+Logistic & Sigmoid  & 0.868 & 0.205 & 0.035 & 0.006 \\
+LightGBM & Isotonic & 0.864 & 0.308 & 0.033 & 0.005 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S17. Temporal Covariate Drift}
+\begin{table}[htbp]
+\centering
+\caption{Temporal covariate drift among selected predictors (2014 train $\rightarrow$ 2022 locked test).}
+\small
+\begin{tabular}{lccc}
+\toprule
+Feature & Domain & Wasserstein & PSI \\
+\midrule
+m15            & HDS         & 0.465 & 0.176 \\
+m17            & HDS         & 0.384 & 0.111 \\
+v212           & Maternal    & 0.312 & 0.110 \\
+m4             & HDS         & 0.280 & 0.022 \\
+birth\_interval & BRI        & 0.216 & 0.049 \\
+v012           & Maternal    & 0.203 & 0.054 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S18. SHAP Policy Mapping}
+\begin{table}[htbp]
+\centering
+\caption{Top-10 SHAP-based predictive domain mapping (BDHS 2022 locked test; associative, not causal).}
+\small
+\begin{tabular}{clcp{6.2cm}}
+\toprule
+Rank & Feature & Mean $|\text{SHAP}|$ & Predictive domain \\
+\midrule
+1  & h22          & 1.633 & Water on premises $\rightarrow$ household WASH access \\
+2  & h31          & 1.317 & Toilet facility $\rightarrow$ sanitation infrastructure \\
+3  & m4           & 0.500 & Breastfeeding duration $\rightarrow$ infant nutrition support \\
+4  & bord\_x\_parity & 0.377 & Birth order--parity interaction $\rightarrow$ reproductive counseling \\
+5  & bord         & 0.275 & Birth order $\rightarrow$ family planning counseling \\
+6  & v201         & 0.247 & Parity $\rightarrow$ reproductive health services \\
+7  & birth\_interval & 0.210 & Birth spacing $\rightarrow$ birth-interval programs \\
+8  & h11          & 0.172 & Water source $\rightarrow$ safe drinking water programs \\
+9  & m14          & 0.092 & Antenatal care $\rightarrow$ maternal health outreach \\
+10 & v012         & 0.085 & Maternal age $\rightarrow$ targeted maternal care \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Supplementary figures.} Temporal SHAP comparison and a local waterfall exemplar correspond to \texttt{phase11\_temporal\_shap\_comparison.png} and \texttt{phase11\_waterfall\_0.png} in the repository \texttt{paper/figures/} folder.
+
+\section*{S19. Survey-Design Uncertainty (Locked Test)}
+\begin{table}[htbp]
+\centering
+\caption{Survey-design uncertainty on locked BDHS 2022 test set ($N=8{,}784$).}
+\small
+\begin{tabular}{llcc}
+\toprule
+Quantity & Method & Estimate & 95\% CI \\
+\midrule
+ROC-AUC & Cluster bootstrap (PSU) & 0.834 & [0.814, 0.856] \\
+ROC-AUC & Stratum--cluster bootstrap & 0.834 & [0.789, 0.877] \\
+PR-AUC & Cluster bootstrap (PSU) & 0.253 & [0.207, 0.301] \\
+PR-AUC & Stratum--cluster bootstrap & 0.253 & [0.206, 0.301] \\
+U5M prevalence & Taylor-linearized (cluster) & 3.01\% & [2.71, 3.31]\% \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}
