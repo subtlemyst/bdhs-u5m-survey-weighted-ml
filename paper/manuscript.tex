@@ -8,6 +8,36 @@
 \usepackage{xurl}
 \graphicspath{{figures/}}
 
+% Clickable, line-breakable repository URLs (hyperref loaded by cas-sc)
+\newcommand{\githubrepo}{\url{https://github.com/subtlemyst/bdhs-u5m-survey-weighted-ml}}
+\newcommand{\zenododoi}{\url{https://doi.org/10.5281/zenodo.21030484}}
+
+% Declarations page: after Conclusion, before References
+\newcommand{\declarationspage}{%
+  \clearpage
+  \begingroup
+  \sloppy
+  \setlength{\parskip}{0.5\baselineskip}
+  \section*{Data Availability}
+  The analysis used Bangladesh Demographic and Health Survey child-recode files (BDHS 2014, 2017--18, and 2022), which are available from the DHS Program subject to their data-access procedures and terms of use.
+
+  \section*{Code Availability}
+  \phantomsection\label{sec:code_availability}
+  The full analytic workflow is publicly available (release v1.0.0). The repository contains the pipeline (\texttt{src/cmrs\_pipeline.py}), export scripts (\texttt{scripts/}), pinned \texttt{requirements.txt}, and a README with step-by-step reproduction instructions (data-file names, temporal split, and locked-test evaluation protocol). BDHS microdata are not redistributed; researchers obtain child-recode files from the DHS Program under its access terms.\par\medskip
+  \noindent GitHub:\par
+  \githubrepo\par\medskip
+  \noindent Zenodo:\par
+  \zenododoi
+
+  \section*{Ethics Statement}
+  This study used de-identified secondary DHS microdata released for research use by the DHS Program. No new human-subject contact or intervention was performed by the authors.
+
+  \section*{Reporting Guidance}
+  Model development and reporting were aligned with TRIPOD+AI principles. A completed checklist and supplementary implementation details accompany the manuscript. Code and archived outputs are available at the GitHub and Zenodo links listed under Code Availability above.
+  \endgroup
+  \clearpage
+}
+
 % Inline figures (CAS redefines floats; avoid caption package conflicts)
 \makeatletter
 \newcommand{\casinlinefig}[4][\linewidth]{%
@@ -247,8 +277,8 @@ All analyses were implemented in Python using scikit-learn, XGBoost, LightGBM, a
 
 \subsection{Implementation and Reproducibility}
 The workflow was organized in a single pipeline script
-(\nolinkurl{src/cmrs_pipeline.py}) with supporting export and sensitivity
-scripts under \nolinkurl{scripts/}.
+(\texttt{src/cmrs\_pipeline.py}) with supporting export and sensitivity
+scripts under \texttt{scripts/}.
 
 Required package versions were pinned at the environment level, including
 pandas ($\geq$2.0), NumPy ($\geq$1.24), scikit-learn ($\geq$1.3),
@@ -261,10 +291,7 @@ stability procedures; for example, Elastic Net stability selection used
 \texttt{100 + b}, mutual-information bootstrap used \texttt{42 + b}, and
 calibration used 2-fold cross-validation. Exact defaults,
 feature-engineering rules, and supplementary run artifacts are summarized in
-Supplementary Material. The complete workflow is publicly available at
-\nolinkurl{https://github.com/subtlemyst/bdhs-u5m-survey-weighted-ml}
-(release v1.0.0; archived at \nolinkurl{https://doi.org/10.5281/zenodo.21030484};
-Section~\ref{sec:code_availability}).
+Supplementary Material. The complete workflow is publicly available at GitHub and Zenodo (release v1.0.0; Section~\ref{sec:code_availability}).
 
 \begin{table}[pos=htbp]
   \centering
@@ -569,26 +596,7 @@ We proposed and validated a survey-weighted, three-split temporally validated fr
 
 The survey-weighted framework achieved locked-test discrimination on BDHS 2022 (ROC-AUC = 0.834; 95\% CI: 0.814--0.856; PR-AUC = 0.253) with survey-appropriate calibration and explainability triangulation. Principal findings include: (i) strict train--validation--test separation yields defensible effect sizes; (ii) primary versus secondary deployment models clarify predictor timing; (iii) post-hoc calibration supports population-level probability estimates; (iv) low PPV at Youden threshold (7.4\%) limits individual screening use; (v) WASH and birth-risk features rank consistently in SHAP attributions; and (vi) CRSS is, at most, a secondary communication layer rather than a predictive advance. Future work will evaluate geographic external validity in additional South Asian DHS settings with harmonized child-records variables, assess in-training fairness constraints, and extend geospatial PSU mapping for district-level prioritization.
 
-\section*{Data Availability}
-The analysis used Bangladesh Demographic and Health Survey child-recode files (BDHS 2014, 2017--18, and 2022), which are available from the DHS Program subject to their data-access procedures and terms of use.
-
-\section*{Code Availability}
-\phantomsection\label{sec:code_availability}
-The full analytic workflow is publicly available at
-\nolinkurl{https://github.com/subtlemyst/bdhs-u5m-survey-weighted-ml}
-(release v1.0.0). The repository contains \nolinkurl{src/cmrs_pipeline.py}, all export and
-sensitivity scripts under \nolinkurl{scripts/}, pinned dependencies in
-\nolinkurl{requirements.txt}, and a README with step-by-step reproduction
-instructions (data-file names, temporal split, and locked-test evaluation
-protocol). BDHS microdata are not redistributed; researchers obtain child-recode
-files from the DHS Program under its access terms. The v1.0.0 release is
-archived on Zenodo at \nolinkurl{https://doi.org/10.5281/zenodo.21030484}.
-
-\section*{Ethics Statement}
-This study used de-identified secondary DHS microdata released for research use by the DHS Program. No new human-subject contact or intervention was performed by the authors.
-
-\section*{Reporting Guidance}
-Model development and reporting were aligned with TRIPOD+AI principles. A completed checklist and supplementary implementation details accompany the manuscript; code is available at \nolinkurl{https://github.com/subtlemyst/bdhs-u5m-survey-weighted-ml} and archived at \nolinkurl{https://doi.org/10.5281/zenodo.21030484}.
+\declarationspage
 
 \bibliography{cas-refs}
 
