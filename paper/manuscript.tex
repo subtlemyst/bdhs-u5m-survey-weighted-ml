@@ -228,7 +228,7 @@ Because U5M prevalence is low ($\approx 3\%$ on the 2022 test set), reporting se
 At each operating point we report weighted sensitivity, specificity, positive predictive value (PPV), negative predictive value (NPV), and F1 score.
 
 \subsubsection{Decision Curve Analysis}
-Following Vickers and Elkin, net benefit was computed at threshold probabilities $p_t \in [0.01, 0.50]$:
+Following Vickers and Elkin \cite{vickers2006}, net benefit was computed at threshold probabilities $p_t \in [0.01, 0.50]$:
 \begin{equation}
   \mathrm{NB}_{\mathrm{model}}(p_t) = \frac{TP}{n} - \frac{FP}{n} \cdot \frac{p_t}{1 - p_t},
 \end{equation}
@@ -378,7 +378,7 @@ Retraining the primary XGBoost pipeline on the locked 30-feature set with prespe
 At the pooled Youden threshold (0.047), the largest cross-group gaps were wealth-group TPR (0.44) and education-group FPR and demographic parity (both 0.32). Validation-fitted group prevalence-matched thresholds reduced demographic-parity and FPR gaps for education and wealth without retraining, but wealth-group TPR remained elevated (0.38) (Supplementary Tables S4 and S9). The largest covariate shifts between 2014 and 2022 involved postnatal care (\texttt{m15}), tetanus protection (\texttt{m17}), and age at first birth (\texttt{v212}; Supplementary Table S17).
 
 \subsection{CRSS vs.\ Calibrated Probabilities}
-On the locked BDHS 2022 test cohort, CRSS tiers showed monotonic observed mortality from Low (2.0\%) through Moderate (30.6\%) and High (48.3\%) to Very High (74.0\%; $n=19$). Calibrated probabilities alone achieved similar ranking performance (ROC-AUC = 0.834 vs.\ 0.828 for CRSS as a score), so CRSS is retained only as a secondary policy-communication layer rather than a predictive improvement. Full tier summaries, uncertainty intervals, and weight-sensitivity analyses appear in Supplementary Material (Table S6).
+On the locked BDHS 2022 test cohort, CRSS tiers showed monotonic observed mortality from Low (2.02\%) through Moderate (30.6\%) and High (48.3\%) to Very High (74.0\%; $n=19$). Calibrated probabilities alone achieved similar ranking performance (ROC-AUC = 0.834 vs.\ 0.828 for CRSS as a score), so CRSS is retained only as a secondary policy-communication layer rather than a predictive improvement. Full tier summaries, uncertainty intervals, and weight-sensitivity analyses appear in Supplementary Material (Table S6).
 
 \section{Discussion}
 This study developed a survey-appropriate ML pipeline for U5M population-level risk stratification in Bangladesh, evaluated through temporally separated DHS waves with strict train--validation--test discipline (2014 $\rightarrow$ 2017--18 $\rightarrow$ 2022). Model and calibration decisions were confined to the validation split; the 2022 test set was evaluated once. Calibrated XGBoost achieved ROC-AUC = 0.834 and PR-AUC = 0.253 on the locked holdout.
