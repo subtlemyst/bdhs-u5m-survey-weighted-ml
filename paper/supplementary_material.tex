@@ -5,9 +5,19 @@
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{amsmath}
+\usepackage{xurl}
 \usepackage{hyperref}
+\usepackage{microtype}
 
-\title{Supplementary Material\\Survey-Weighted and Temporally Validated Risk Modeling for Under-Five Mortality Using Bangladesh DHS Data}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{Supplementary Material\\[0.4em]
+Survey-Weighted and Temporally Validated Risk Modeling\\
+for Under-Five Mortality Using Bangladesh DHS Data}
+\author{Md. Rafiul Azam Chowdhury, Rezaul Mursalin Khan, Fatema Tuz Zohura Rifa,\\
+Tanjim Ahmed Irfad, Arafat Hussain Nahid, and Ohidujjaman\\[0.5em]
+\small Department of Computer Science and Engineering,\\
+United International University, Dhaka, Bangladesh}
 \date{}
 
 \begin{document}
@@ -21,22 +31,22 @@ This supplement retains implementation details and secondary robustness analyses
 \centering
 \caption{Implementation and reproducibility details.}
 \small
-\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}Y@{}}
 \toprule
 Item & Details \\
 \midrule
-Primary pipeline file & \texttt{src/cmrs_pipeline.py} \\
-Supporting scripts & \texttt{scripts/run\_sensitivity\_battery.py}, \texttt{scripts/compute\_crss\_tier\_ci.py}, \texttt{scripts/export\_review\_stats.py}, \texttt{scripts/enhancement\_pilot.py}, \texttt{scripts/generate\_summary\_pdf.py} \\
-Data files & BDHS child-recode files in \texttt{data/}: \texttt{BDKR72FL.DTA}, \texttt{BDKR7RFL.DTA}, \texttt{BDKR81FL.DTA} \\
+Primary pipeline file & \path{src/cmrs_pipeline.py} \\
+Supporting scripts & \path{scripts/run_sensitivity_battery.py}, \path{scripts/compute_crss_tier_ci.py}, \path{scripts/export_review_stats.py}, \path{scripts/enhancement_pilot.py}, \path{scripts/generate_summary_pdf.py} \\
+Data files & BDHS child-recode files in \path{data/}: \texttt{BDKR72FL.DTA}, \texttt{BDKR7RFL.DTA}, \texttt{BDKR81FL.DTA} \\
 Temporal split & 2014 training; 2017--18 validation for model/calibration selection; 2022 locked test \\
-Target definition & Under-five death: \texttt{b5 = 0} and \texttt{b7 < 60} months \\
+Target definition & Under-five death: \texttt{b5 = 0} and \texttt{b7}~$<$~60 months \\
 Survey design usage & DHS weights \texttt{v005} in model fitting and weighted metrics; PSU \texttt{v021} for GroupKFold and bootstrap; stratum \texttt{v022} for stratum--cluster bootstrap \\
 Preprocessing & Train-fit hierarchical imputation, train-only one-hot encoding with unknown-level indicator, train-only scaling, prespecified interaction terms \\
 Feature selection & Mutual information bootstrap stability, Elastic Net stability selection, Boruta, mandatory epidemiological core retention, maximum 30 retained predictors \\
 Calibration & Post-hoc sigmoid and isotonic calibration compared on the validation split only; 2-fold cross-validated \texttt{CalibratedClassifierCV} \\
 Random seeds & Default seed 42 unless varied within bootstrap/stability loops; Elastic Net stability uses \texttt{100 + b}, MI bootstrap uses \texttt{42 + b} \\
-Environment requirements & Minimum requirements are listed in \texttt{requirements.txt}; the current working environment used \texttt{pandas 2.3.3}, \texttt{numpy 2.4.4}, \texttt{scikit-learn 1.8.0}, \texttt{shap 0.51.0}, \texttt{xgboost 3.2.0}, \texttt{lightgbm 4.6.0}, \texttt{statsmodels 0.14.6}, \texttt{scipy 1.17.1}, \texttt{matplotlib 3.10.9}, and \texttt{seaborn 0.13.2} \\
-Public release plan & GitHub: \texttt{https://github.com/subtlemyst/bdhs-u5m-survey-weighted-ml} (v1.0.1); Zenodo: \texttt{https://doi.org/10.5281/zenodo.21063454} \\
+Environment requirements & Minimum requirements in \path{requirements.txt}; working environment: \texttt{pandas 2.3.3}, \texttt{numpy 2.4.4}, \texttt{scikit-learn 1.8.0}, \texttt{shap 0.51.0}, \texttt{xgboost 3.2.0}, \texttt{lightgbm 4.6.0}, \texttt{statsmodels 0.14.6}, \texttt{scipy 1.17.1}, \texttt{matplotlib 3.10.9}, \texttt{seaborn 0.13.2} \\
+Public release plan & Public GitHub repository (\texttt{v1.0.1}) plus Zenodo archive DOI \path{10.5281/zenodo.21063454} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -46,7 +56,7 @@ Public release plan & GitHub: \texttt{https://github.com/subtlemyst/bdhs-u5m-sur
 \centering
 \caption{Principal model and procedure defaults extracted from the implementation.}
 \small
-\begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}Y@{}}
 \toprule
 Component & Settings \\
 \midrule
@@ -65,9 +75,10 @@ Calibration candidates & \texttt{sigmoid}, \texttt{isotonic}; compared on the va
 \section*{S3. Staged Baseline and Survival Comparator}
 \begin{table}[htbp]
 \centering
-\caption{Compact staged baseline ladder from \texttt{outputs/enhancement\_pilot\_results.csv}.}
-\small
-\begin{tabular}{lcccc}
+\caption{Staged baseline ladder from \texttt{outputs/enhancement\_pilot\_results.csv}.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X c c c >{\raggedright\arraybackslash}X@{}}
 \toprule
 Scenario & ROC-AUC & PR-AUC & Brier & Notes \\
 \midrule
@@ -78,7 +89,7 @@ Calibrated XGBoost baseline features & 0.717 & 0.073 & 0.0376 & Same compact fea
 Calibrated XGBoost + geography + health & 0.764 & 0.089 & 0.0374 & Enriched feature scaffold \\
 Cox proportional hazards & 0.759 & 0.092 & 0.0379 & Weighted survival comparator \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 These checks are not intended to replace the full validation pipeline. Their role is to show that gains are distributed across feature-domain enrichment, survey-aware design, and temporal evaluation rather than arising from a single algorithmic substitution.
@@ -257,11 +268,11 @@ The following companion items are recommended at submission:
 \centering
 \caption{Methodological alternatives evaluated during pipeline development and retained configuration.}
 \small
-\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}p{0.30\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}Y@{}}
 \toprule
 Component & Alternatives tried & Retained configuration \\
 \midrule
-Outcome definition & Child dead at interview (\texttt{b5=0}) only & Under-five death: \texttt{b5=0} and \texttt{b7<60} months \\
+Outcome definition & Child dead at interview (\texttt{b5=0}) only & Under-five death: \texttt{b5=0} and \texttt{b7}~$<$~60 months \\
 Class imbalance & SMOTE / SMOTE-ENN resampling & Cost-sensitive learning with \texttt{v005}; no synthetic oversampling \\
 Feature encoding & Train+test joint label encoding & Train-only one-hot with unknown-level test indicator \\
 Latent constructs & SHAP-ranked features in models & Exploratory PCA indices for CRSS only (not prediction) \\
