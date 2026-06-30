@@ -2,12 +2,12 @@
 
 [![Repository](https://img.shields.io/badge/GitHub-subtlemyst%2Fbdhs--u5m--survey--weighted--ml-blue)](https://github.com/subtlemyst/bdhs-u5m-survey-weighted-ml)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21030484.svg)](https://doi.org/10.5281/zenodo.21030484)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21063454.svg)](https://doi.org/10.5281/zenodo.21063454)
 
 Survey-weighted, temporally validated machine learning pipeline for **under-five mortality (U5M) population risk stratification** using Bangladesh Demographic and Health Survey (DHS) child-records (KR) data.
 
 **Repository:** https://github.com/subtlemyst/bdhs-u5m-survey-weighted-ml  
-**Archived release (v1.0.0):** https://doi.org/10.5281/zenodo.21030484
+**Archived release (v1.0.1):** https://doi.org/10.5281/zenodo.21063454
 
 **Temporal split:** BDHS 2014 (train) → BDHS 2017–18 (validation / calibration selection) → BDHS 2022 (locked test).
 
@@ -90,9 +90,9 @@ If you use this code, please cite the accompanying manuscript (DOI upon publicat
   title   = {Survey-weighted U5M risk stratification pipeline for Bangladesh DHS},
   author  = {Chowdhury, Md. Rafiul Azam and Khan, Rezaul Mursalin and others},
   year    = {2026},
-  version = {v1.0.0},
+  version = {v1.0.1},
   url     = {https://github.com/subtlemyst/bdhs-u5m-survey-weighted-ml},
-  doi     = {10.5281/zenodo.21030484}
+  doi     = {10.5281/zenodo.21063454}
 }
 ```
 
